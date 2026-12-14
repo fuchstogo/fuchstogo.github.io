@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fuchstogo · Projekte</title>
+<meta name="description" content="Unterrichts-Apps und Projekte für die Oberstufe: Mathematik, Informatik, Spiele und Makerspace.">
+<style>
+/* Layout: Werkverzeichnis. Grosser Titel, Filterleiste, darunter Karten mit Vorschaubild. Ein Akzent (Petrol), sonst Schwarz auf Weiss. */
+@font-face{font-family:'Inter Tight';font-weight:300;font-display:swap;src:url(fonts/inter-tight-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:400;font-display:swap;src:url(fonts/inter-tight-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:800;font-display:swap;src:url(fonts/inter-tight-latin-800-normal.woff2) format('woff2')}
+:root{
+  --ink:#111; --mu:#5a5a5a; --ln:#dcdad5; --bg:#fff; --soft:#f4f3f0;
+  --ac:#1f4e5f; --ac2:#2f7a8f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+/* Kopfzeile */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.top b{font-weight:600}
+.top span{color:var(--mu)}
+.top a{text-decoration:none;color:var(--mu)}
+.top a:hover{color:var(--ac)}
+
+/* Titel */
+.hero{display:grid;grid-template-columns:1fr minmax(260px,360px);gap:40px;align-items:end;padding:56px 0 40px;border-bottom:1px solid var(--ink)}
+h1{margin:0;font-weight:800;font-size:clamp(64px,12vw,168px);line-height:.86;letter-spacing:-.045em;color:var(--ac);text-transform:uppercase}
+h1 small{display:block;font-size:.32em;letter-spacing:-.02em;color:var(--ink);text-transform:none;margin-bottom:.15em}
+.hero p{margin:0;color:var(--mu);font-size:16px}
+.stats{display:flex;gap:28px;margin-top:20px}
+.stats div{font-size:13px;color:var(--mu)}
+.stats strong{display:block;font-size:30px;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+
+/* Filter */
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
+.bar .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--ln);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .n{color:var(--mu);margin-left:4px;font-size:12px}
+.chip[aria-pressed=true] .n{color:#bbb}
+.search{margin-left:auto;flex:none;border:1px solid var(--ln);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;width:200px}
+.search:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
+
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:44px 32px;padding:44px 0 72px}
+.card{display:flex;flex-direction:column;min-width:0}
+.shot{display:block;position:relative;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--soft);aspect-ratio:16/10;text-decoration:none}
+.shot::before{content:"";position:absolute;inset:0 0 auto;height:22px;background:#f2f1ee;border-bottom:1px solid var(--ln);z-index:1}
+.shot::after{content:"";position:absolute;top:8px;left:10px;width:6px;height:6px;border-radius:50%;background:#d0cec8;box-shadow:11px 0 #d0cec8,22px 0 #d0cec8;z-index:2}
+.shot img{position:absolute;top:22px;left:0;width:100%;height:calc(100% - 22px);object-fit:cover;object-position:top;transition:transform .5s ease}
+.card:hover .shot img{transform:scale(1.03)}
+.shot .ph{position:absolute;inset:22px 0 0;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--ac);letter-spacing:-.04em}
+.meta{display:flex;gap:10px;align-items:center;margin:16px 0 6px;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.tag{color:var(--ac);font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--ln)}
+.card h2{margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.card h2 a{text-decoration:none}
+.card h2 a:hover{color:var(--ac)}
+.card p{margin:0 0 14px;color:var(--mu);font-size:15px}
+.links{display:flex;gap:18px;margin-top:auto;font-size:14px}
+.links a{text-decoration:none;font-weight:600}
+.links a.open{color:var(--ac)}
+.links a:hover{text-decoration:underline;text-underline-offset:3px}
+.links a.code{color:var(--mu);font-weight:400}
+.new{font-size:11px;font-weight:600;background:var(--ac);color:#fff;border-radius:3px;padding:2px 6px;letter-spacing:.04em}
+.empty{grid-column:1/-1;color:var(--mu);padding:40px 0}
+
+/* Fuss */
+footer{border-top:1px solid var(--ink);padding:22px 0 40px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ac)}
+
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .hero{grid-template-columns:1fr;gap:20px;padding:36px 0 28px}
+  .grid{grid-template-columns:1fr;gap:36px}
+  .search{width:150px}
+  .top span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div><b>fuchstogo</b> <span>· Oberstufe Centrum St.Gallen</span></div>
+    <a href="https://github.com/fuchstogo" target="_blank" rel="noopener">GitHub ↗</a>
+  </header>
+
+  <section class="hero">
+    <h1><small>Apps rund um den Unterricht</small>Projekte</h1>
+    <div>
+      <p>Lernumgebungen, Spiele und Workshop-Seiten für die Oberstufe. Alles läuft direkt im Browser, ohne Anmeldung und ohne Installation.</p>
+      <div class="stats">
+        <div><strong id="sTotal">0</strong>Projekte</div>
+        <div><strong id="sCats">0</strong>Bereiche</div>
+        <div><strong id="sLast">–</strong>zuletzt aktualisiert</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bar" aria-label="Filter">
+  <div class="wrap" id="chips">
+    <input class="search" id="q" type="search" placeholder="Suchen …" aria-label="Projekte durchsuchen">
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>Daniel Fuchs · Oberstufe Centrum St.Gallen</span>
+    <a href="https://github.com/fuchstogo" target="_blank" rel="noopener">github.com/fuchstogo</a>
+  </footer>
+</div>
+
+<script>
+/* Projektliste. Neue Projekte hier ergänzen. Repositories, die fehlen, erscheinen trotzdem automatisch unter «Weitere». */
+const USER = 'fuchstogo';
+const PROJECTS = [
+  { repo:'christmas', title:'Escape aus der Chlauswerkstatt', cat:'Informatik',
+    text:'Weihnachtlicher Escape Room zu Windows-Tasten und Tastenkürzeln. Fünf Räume, 40 Rätsel, Punkte und Bestenliste.',
+    img:'img/christmas.jpg', updated:'2026-12-14' },
+  { repo:'guesswho', title:'Guess Who', cat:'Spiele & Basteln',
+    text:'Eigene Fotos für zwei 3D-gedruckte Guess-Who-Modelle zuschneiden, als Druckbogen ausgeben oder am Bildschirm spielen.',
+    img:'img/guesswho.jpg', updated:'2026-12-14' },
+  { repo:'suuche', title:'Suuche!', cat:'Spiele & Basteln',
+    text:'Dobble mit eigenen Bildern erstellen, als PDF drucken oder direkt am Bildschirm spielen.',
+    img:'img/suuche.jpg', updated:'2026-12-11' },
+  { repo:'tastatur', title:'Tastatur-Check', cat:'Informatik',
+    text:'Tasten und Tastenkürzel unter Windows auf der Schweizer Tastatur üben und prüfen, mit Auswertung für die Lehrperson.',
+    img:'img/tastatur.jpg', updated:'2026-12-07' },
+  { repo:'vibe-coding', title:'Vibe Coding im Unterricht', cat:'Weiterbildung',
+    text:'Workshop für das Team OSC: Beispiele mit Prompt und fertiger App, Prompt-Formel und Präsentationsmodus.',
+    img:'img/vibe-coding.jpg', updated:'2026-11-24' },
+  { repo:'besuchstag', title:'Besuchstag Informatik', cat:'Informatik',
+    text:'Workshop mit dem micro:bit und MakeCode in drei Levels: Namensschild, Smiley-Tasten, Schere Stein Papier.',
+    img:'img/besuchstag.jpg', updated:'2026-10-27' },
+  { repo:'geradengleichung', title:'Steigung & Geradengleichung', cat:'Mathematik',
+    text:'Lernpfad zur Repetition: Steigungsdreieck, Steigung berechnen, y = m·x + q und Gleichung aus zwei Punkten, mit Training.',
+    img:'img/geradengleichung.jpg', updated:'2026-10-26' },
+  { repo:'pyramiden', title:'Pyramiden-Werkstatt', cat:'Mathematik',
+    text:'Oberfläche und Volumen von Pyramiden. Masse verändern, Körper drehen und die Rechnung Schritt für Schritt durchgehen.',
+    img:'img/pyramiden.jpg', updated:'2026-10-18' },
+  { repo:'oscmakeit.github.io', owner:'oscmakeit', url:'https://oscmakeit.github.io/', title:'Makerspace OSC', cat:'Makerspace',
+    text:'Projektgalerie des Makerspace: Produkte mit Beschrieb und Anleitungen zum Nachbauen.',
+    img:'img/oscmakeit.jpg', updated:'2026-12-10' },
+];
+const CAT_ORDER = ['Mathematik','Informatik','Spiele & Basteln','Weiterbildung','Makerspace','Weitere'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => new Date(d).toLocaleDateString('de-CH', {day:'numeric', month:'short', year:'numeric'});
+const pageUrl = p => p.url || `https://${USER}.github.io/${p.repo}/`;
+const codeUrl = p => `https://github.com/${p.owner || USER}/${p.repo}`;
+const isNew = d => (Date.now() - new Date(d)) < 1000*60*60*24*14;
+
+let items = PROJECTS.slice();
+let cat = 'Alle';
+
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  const list = items
+    .filter(p => cat === 'Alle' || p.cat === cat)
+    .filter(p => !q || (p.title + ' ' + p.text + ' ' + p.cat).toLowerCase().includes(q))
+    .sort((a,b) => new Date(b.updated) - new Date(a.updated));
+
+  $('#grid').innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <a class="shot" href="${pageUrl(p)}" target="_blank" rel="noopener" aria-label="${esc(p.title)} öffnen">
+        ${p.img ? `<img src="${p.img}" alt="" loading="lazy">` : `<span class="ph">${esc(p.title.slice(0,2))}</span>`}
+      </a>
+      <div class="meta">
+        <span class="tag">${esc(p.cat)}</span><span class="dot"></span>
+        <span>${fmt(p.updated)}</span>
+        ${isNew(p.updated) ? '<span class="new">NEU</span>' : ''}
+      </div>
+      <h2><a href="${pageUrl(p)}" target="_blank" rel="noopener">${esc(p.title)}</a></h2>
+      <p>${esc(p.text)}</p>
+      <div class="links">
+        <a class="open" href="${pageUrl(p)}" target="_blank" rel="noopener">Öffnen ↗</a>
+        <a class="code" href="${codeUrl(p)}" target="_blank" rel="noopener">Code</a>
+      </div>
+    </article>`).join('') : '<p class="empty">Nichts gefunden.</p>';
+}
+
+function chips(){
+  const cats = CAT_ORDER.filter(c => items.some(p => p.cat === c));
+  const box = $('#chips'), search = $('#q');
+  box.querySelectorAll('.chip').forEach(b => b.remove());
+  ['Alle', ...cats].forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.setAttribute('aria-pressed', c === cat);
+    const n = c === 'Alle' ? items.length : items.filter(p => p.cat === c).length;
+    b.innerHTML = `${esc(c)}<span class="n">${n}</span>`;
+    b.onclick = () => { cat = c; chips(); render(); };
+    box.insertBefore(b, search);
+  });
+  $('#sTotal').textContent = items.length;
+  $('#sCats').textContent = cats.length;
+  const last = items.map(p => p.updated).sort().pop();
+  $('#sLast').textContent = last ? new Date(last).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'}) : '–';
+}
+
+$('#q').addEventListener('input', render);
+chips(); render();
+
+/* Live-Abgleich mit GitHub: aktuelle Daten und neue Repositories nachladen. Klappt es nicht, bleibt die Liste oben. */
+fetch(`https://api.github.com/users/${USER}/repos?per_page=100`)
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(repos => {
+    repos.forEach(r => {
+      const p = items.find(x => x.repo === r.name && !x.owner);
+      if (p) { p.updated = r.pushed_at; return; }
+      if (r.fork || r.archived || r.name === `${USER}.github.io`) return;
+      items.push({
+        repo: r.name,
+        title: r.name.replace(/[-_]/g,' ').replace(/^./, c => c.toUpperCase()),
+        cat: 'Weitere',
+        text: r.description || 'Neues Projekt.',
+        url: r.has_pages ? `https://${USER}.github.io/${r.name}/` : r.html_url,
+        updated: r.pushed_at
+      });
+    });
+    chips(); render();
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
