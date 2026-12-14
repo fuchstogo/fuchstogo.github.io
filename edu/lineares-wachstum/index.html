@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineares Wachstum: Levels und Sammelkarten</title>
+  <style>
+    :root {
+      --ink: #203047;
+      --muted: #62748a;
+      --blue: #2563eb;
+      --green: #16845b;
+      --red: #b94235;
+      --paper: #f4f7fb;
+      --line: #dce5ef;
+      --purple: #7652bd;
+      --gold: #f0b84b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .hero {
+      padding: 38px 20px 32px;
+      color: #fff;
+      background: linear-gradient(125deg, #183a65, #2563a8 65%, #56a4bd);
+    }
+    .hero-inner, main { max-width: 1000px; margin: auto; }
+    .tag {
+      display: inline-block;
+      padding: 5px 11px;
+      border: 1px solid #ffffff70;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    h1 { margin: 12px 0 5px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+    .hero p { max-width: 720px; margin: 10px 0 0; color: #eaf3ff; }
+    main { padding: 20px 16px 48px; }
+    section {
+      margin: 16px 0;
+      padding: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 5px 18px #2030470a;
+    }
+    h2 { margin: 0 0 12px; font-size: 23px; }
+    h3 { margin: 18px 0 8px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .formula {
+      margin: 14px 0;
+      padding: 15px;
+      text-align: center;
+      border-radius: 13px;
+      background: #f0f5ff;
+      font-size: clamp(23px, 4vw, 32px);
+      font-weight: 750;
+    }
+    .coef { color: var(--purple); }
+    .variable { color: var(--blue); }
+    .constant { color: #df6a33; }
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mini {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fcfdff;
+    }
+    .mini strong { display: block; margin-bottom: 4px; }
+    .tip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fff8e9;
+      color: #684c19;
+    }
+    .scenario {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: #f2f7ff;
+    }
+    .equation-fill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+      padding: 14px 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfcff;
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+    }
+    input[type="number"] {
+      width: 100px;
+      padding: 9px 10px;
+      border: 1px solid #bdc9d8;
+      border-radius: 9px;
+      font: inherit;
+    }
+    .equation-fill input {
+      width: 82px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .task-list { display: grid; gap: 10px; margin: 14px 0; }
+    .task-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .task-row input { width: 105px; }
+    .task-row .status { margin-left: auto; font-size: 14px; font-weight: 700; }
+    button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { filter: brightness(.93); }
+    button.secondary { color: var(--ink); background: #eaf0f7; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #8bb8ff;
+      outline-offset: 2px;
+    }
+    .feedback { min-height: 27px; margin: 10px 0 0; font-weight: 650; }
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .locked { opacity: .48; }
+    .level-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .level-pill {
+      padding: 6px 12px;
+      border: 1px solid #d6e0ed;
+      border-radius: 999px;
+      background: #f6f8fb;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .level-pill.current { border-color: #9ab8f5; background: #eaf1ff; color: #204fa8; }
+    .level-pill.done { border-color: #9ed5bd; background: #e7f6ee; color: #146842; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .collect-card {
+      min-height: 190px;
+      padding: 14px;
+      overflow: hidden;
+      border: 2px solid #d6dee9;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #edf1f6, #fafbfd);
+      text-align: center;
+      color: #758297;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .collect-card.unlocked {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #fff7d8, #fff 60%, #f5e8ff);
+      color: var(--ink);
+      box-shadow: 0 7px 20px #d49e3430;
+    }
+    .collect-card .figure {
+      display: flex;
+      height: 130px;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 2px 0 6px;
+      filter: grayscale(1) brightness(1.15);
+      opacity: .35;
+      transition: transform .2s, filter .2s, opacity .2s;
+    }
+    .collect-card .figure svg { display: block; overflow: visible; }
+    .collect-card.unlocked .figure {
+      filter: none;
+      opacity: 1;
+    }
+    .collect-card.unlocked .figure svg {
+      animation: wobble 2.6s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+    .collect-card.unlocked:hover .figure { transform: translateY(-4px) scale(1.05); }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-2deg) scaleY(1); }
+      50% { transform: rotate(2deg) scaleY(1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .collect-card.unlocked .figure svg { animation: none; }
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button.link {
+      padding: 6px 4px;
+      color: var(--muted);
+      background: none;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: underline;
+    }
+    .collect-card .name { font-size: 18px; font-weight: 800; }
+    .collect-card .subtitle { font-size: 13px; }
+    .lock-label { margin-top: 7px; font-size: 12px; font-weight: 750; letter-spacing: .06em; }
+    .collect-card.unlocked .lock-label { color: #9b6a00; }
+    @keyframes pop {
+      0% { transform: scale(.88); }
+      75% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .collect-card { position: relative; }
+    .collect-card.just-unlocked { animation: cardReveal 1s cubic-bezier(.2,.8,.3,1.15); z-index: 1; }
+    .collect-card.just-unlocked .figure svg { animation: figureJump .9s .35s ease-out both, wobble 2.6s 1.3s ease-in-out infinite; }
+    @keyframes cardReveal {
+      0% { transform: perspective(700px) rotateY(90deg) scale(.85); }
+      55% { transform: perspective(700px) rotateY(-12deg) scale(1.06); box-shadow: 0 0 0 8px #f0b84b55, 0 0 45px #ffb347aa; }
+      100% { transform: none; }
+    }
+    @keyframes figureJump {
+      0% { transform: translateY(30px) scale(.4); opacity: 0; }
+      60% { transform: translateY(-14px) scale(1.12); opacity: 1; }
+      100% { transform: none; }
+    }
+    .burst {
+      position: absolute; left: 50%; top: 42%;
+      width: var(--s); height: var(--s);
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+      pointer-events: none;
+      opacity: 0;
+      animation: burst 1.1s var(--d) ease-out forwards;
+    }
+    @keyframes burst {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; }
+    }
+    .finale {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, #5a1f3cf2, #120a1efc 70%);
+      animation: fadeIn .5s ease-out;
+    }
+    .finale[hidden] { display: none; }
+    .finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .finale-box { position: relative; max-width: 560px; text-align: center; color: #fff; }
+    .finale-figs { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .finale-figs .side { opacity: 0; animation: sideIn .7s ease-out forwards; }
+    .finale-figs .side.l { animation-delay: 1.2s; }
+    .finale-figs .side.r { animation-delay: 1.45s; }
+    .finale-figs .king { animation: kingIn 1.3s cubic-bezier(.2,.9,.3,1.2) both, kingGlow 2.4s 1.3s ease-in-out infinite; transform-origin: 50% 100%; }
+    .finale h2 { margin: 6px 0; font-size: clamp(28px, 6vw, 42px); color: #ffd36b; text-shadow: 0 0 18px #ff8a3d; opacity: 0; animation: textIn .7s 1.6s ease-out forwards; }
+    .finale p { margin: 0 0 18px; color: #ffe9d2; font-size: 18px; opacity: 0; animation: textIn .7s 1.9s ease-out forwards; }
+    .finale button { background: linear-gradient(135deg, #ff9b3d, #e8452a); font-size: 18px; padding: 12px 26px; opacity: 0; animation: textIn .6s 2.3s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes kingIn {
+      0% { transform: translateY(120px) scale(.1) rotate(-25deg); opacity: 0; }
+      55% { transform: translateY(-30px) scale(1.18) rotate(6deg); opacity: 1; }
+      75% { transform: translateY(6px) scale(.96) rotate(-2deg); }
+      100% { transform: none; }
+    }
+    @keyframes kingGlow {
+      0%, 100% { filter: drop-shadow(0 0 12px #ffb347); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 32px #ff7a3a); transform: scale(1.04); }
+    }
+    @keyframes sideIn { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes textIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .collect-card.just-unlocked, .collect-card.just-unlocked .figure svg, .burst,
+      .finale, .finale * { animation-duration: .01s !important; animation-delay: 0s !important; }
+    }
+    .graph-wrap { overflow-x: auto; padding: 8px 0 0; }
+    #graph {
+      display: block;
+      width: 100%;
+      min-width: 480px;
+      max-width: 760px;
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .graph-note {
+      max-width: 760px;
+      margin: 8px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer { padding: 0 16px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 650px) {
+      section { padding: 17px; }
+      .hero { padding-top: 30px; }
+      .explain-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .collect-card { min-height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="tag">Mathematik · 3. OS</span>
+      <h1>Lineares Wachstum</h1>
+      <p>Ergänze Funktionsgleichungen, berechne Werte und sammle eine Karte für jede erfolgreich gelöste Aufgabenserie.</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Kurz-Input: Was bedeutet die Funktionsgleichung?</h2>
+      <p>Eine lineare Funktion beschreibt eine gleichmässige Veränderung. Ihr Graph ist eine Gerade.</p>
+      <div class="formula"><i>y</i> = <span class="coef">a</span> · <span class="variable">x</span> + <span class="constant">b</span></div>
+      <div class="explain-grid">
+        <div class="mini">
+          <strong><span class="coef">a</span> = Zunahme pro Schritt</strong>
+          <span class="muted">Um wie viel verändert sich der Wert, wenn <i>x</i> um 1 steigt? Das ist die Steigung.</span>
+        </div>
+        <div class="mini">
+          <strong><span class="constant">b</span> = Startwert / Grundgebühr</strong>
+          <span class="muted">Der Wert bei <i>x</i> = 0. Im Graphen ist das der Schnittpunkt mit der y-Achse.</span>
+        </div>
+      </div>
+      <div class="tip"><strong>Beispiel:</strong> 4 CHF Grundgebühr und zusätzlich 3 CHF pro Stunde ergibt: Gesamtkosten = 3 · Stunden + 4.</div>
+    </section>
+
+    <section>
+      <h2 id="seriesHeading">Aufgabenserie 1 von 3</h2>
+      <div class="level-bar" id="levelBar" aria-label="Fortschritt durch drei Levels"></div>
+      <p class="muted">Eine Serie gilt als gelöst, wenn du beide Funktionsgleichungen ergänzt und jeweils alle drei Werte richtig berechnest.</p>
+    </section>
+
+    <section>
+      <h2>1. Alltagssituation</h2>
+      <div class="scenario" id="calcScenario"></div>
+      <div class="equation-fill" aria-label="Funktionsgleichung ergänzen">
+        <span><i>y</i> =</span>
+        <input id="calcA" type="number" step="any" aria-label="Zunahme a">
+        <span>· <i>x</i> +</span>
+        <input id="calcB" type="number" step="any" aria-label="Grundwert b">
+      </div>
+      <button id="checkCalcEquation">Funktionsgleichung prüfen</button>
+      <p class="feedback" id="calcEquationFeedback" aria-live="polite"></p>
+
+      <div id="calcTasks" class="locked">
+        <h3>Drei Werte berechnen</h3>
+        <p class="muted">Setze jeden angegebenen x-Wert in die Funktionsgleichung ein.</p>
+        <div class="task-list" id="calcTaskList"></div>
+        <button id="checkCalcTasks" disabled>Alle drei Antworten prüfen</button>
+        <p class="feedback" id="calcTasksFeedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Funktionsgleichung aus dem Graphen</h2>
+      <p>Lies die Steigung und den y-Achsenabschnitt am Graphen ab. Die beschrifteten Achsen und das Raster helfen dir dabei.</p>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 700 430" role="img" aria-label="Koordinatensystem mit gut lesbarem Raster und einer Geraden"></svg>
+      </div>
+      <p class="graph-note">Jede senkrechte Rasterlinie entspricht 1 x-Einheit. Die waagerechten Rasterlinien sind in y-Schritten von 10 beschriftet. Die Punkte auf der Geraden helfen beim Ablesen.</p>
+
+      <div class="equation-fill" aria-label="Funktionsgleichung des Graphen ergänzen">
+        <span><i>y</i> =</span>
+        <input id="graphA" type="number" step="any" aria-label="Steigung a aus dem Graphen">
+        <span>· <i>x</i> +</span>
+        <input id="graphB" type="number" step="any" aria-label="y-Achsenabschnitt b aus dem Graphen">
+      </div>
+      <button id="checkGraphEquation">Funktionsgleichung prüfen</button>
+      <p class="feedback" id="graphEquationFeedback" aria-live="polite"></p>
+
+      <div id="graphTasks" class="locked">
+        <h3>Drei Werte aus dem Graphen berechnen</h3>
+        <p class="muted">Berechne für jeden angegebenen x-Wert den passenden y-Wert.</p>
+        <div class="task-list" id="graphTaskList"></div>
+        <button id="checkGraphTasks" disabled>Alle drei Antworten prüfen</button>
+        <p class="feedback" id="graphTasksFeedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Deine Sammelkarten</h2>
+      <p class="muted">Schliesse eine ganze Aufgabenserie ab, um die passende Karte freizuschalten.</p>
+      <div class="cards" id="cards"></div>
+      <p class="feedback" id="seriesFeedback" aria-live="polite"></p>
+      <div class="actions">
+        <button class="secondary" id="newSeries" disabled>Neue Aufgaben erhalten</button>
+        <button class="link" id="resetProgress">Fortschritt zurücksetzen</button>
+      </div>
+      <p class="muted" id="newSeriesHint">Löse zuerst beide Aufgabentypen vollständig, um eine neue Serie freizuschalten.</p>
+    </section>
+  </main>
+
+  <footer>Übungsseite · Lineares Wachstum</footer>
+
+  <div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
+    <canvas id="finaleCanvas"></canvas>
+    <div class="finale-box">
+      <div class="finale-figs" id="finaleFigs"></div>
+      <h2 id="finaleTitle">Foronox ist erwacht!</h2>
+      <p>Du hast alle drei Sammelkarten gesammelt und das lineare Wachstum gemeistert.</p>
+      <button id="finaleClose">Weiter</button>
+    </div>
+  </div>
+
+  <script>
+    const situations = [
+      { name: "Veloverleih", xName: "Stunden", yName: "CHF", a: 3, b: 4, desc: "Der Veloverleih verlangt eine Grundgebühr von 4 CHF und zusätzlich 3 CHF pro Stunde." },
+      { name: "Taxi", xName: "Kilometer", yName: "CHF", a: 2, b: 6, desc: "Eine Taxifahrt kostet 6 CHF Grundgebühr und zusätzlich 2 CHF pro gefahrenem Kilometer." },
+      { name: "Handy-Abo", xName: "GB Zusatzdaten", yName: "CHF", a: 5, b: 10, desc: "Ein Handy-Abo kostet 10 CHF Grundgebühr. Jedes zusätzliche GB kostet 5 CHF." },
+      { name: "Kerzenwerkstatt", xName: "Kerzen", yName: "CHF", a: 4, b: 8, desc: "Für die Teilnahme fallen 8 CHF Grundkosten und 4 CHF pro Kerze an." },
+      { name: "Wasser im Becken", xName: "Minuten", yName: "Liter", a: 6, b: 12, desc: "In einem Becken sind bereits 12 Liter Wasser. Pro Minute fliessen weitere 6 Liter hinein." }
+    ];
+
+    const graphCombos = [];
+    [5, 10].forEach(a => [10, 20, 30].forEach(b => graphCombos.push({ a, b })));
+
+    // Sammelfiguren: eigene SVG-Figuren, die von Level zu Level wachsen
+    function figureSvg(index, width, prefix = "fig") {
+      const id = prefix + index;
+      const h = Math.round(width * 140 / 120);
+      const grad = (outer1, outer2, inner1, inner2) => `
+        <defs>
+          <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${outer1}"/><stop offset="1" stop-color="${outer2}"/>
+          </linearGradient>
+          <linearGradient id="${id}i" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${inner1}"/><stop offset="1" stop-color="${inner2}"/>
+          </linearGradient>
+          <radialGradient id="${id}g"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        </defs>`;
+      const spark = (x, y, s, c) =>
+        `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="${c}"/>`;
+      const eye = (cx, cy, rx, ry, look) => `
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/>
+        <circle cx="${cx + look}" cy="${cy + 1}" r="${rx * 0.6}" fill="#2b1d1a"/>
+        <circle cx="${cx + look + rx * 0.25}" cy="${cy - ry * 0.3}" r="${rx * 0.22}" fill="#fff"/>`;
+
+      let body = "";
+      if (index === 0) {
+        // Funkso: kleiner, neugieriger Funke
+        body = `${grad("#ffb347", "#ff6a2b", "#fff3a8", "#ffc94a")}
+          <circle cx="60" cy="92" r="44" fill="url(#${id}g)"/>
+          <path d="M60 30 C70 48 88 62 88 88 C88 110 75 122 60 122 C45 122 32 110 32 88 C32 72 42 64 50 52 C52 60 56 62 58 58 C60 50 58 40 60 30 Z" fill="url(#${id}o)"/>
+          <path d="M60 66 C66 76 76 84 76 98 C76 110 69 116 60 116 C51 116 44 110 44 98 C44 86 54 78 60 66 Z" fill="url(#${id}i)"/>
+          ${eye(51, 92, 7, 8.5, 1)}${eye(69, 92, 7, 8.5, 1)}
+          <ellipse cx="60" cy="106" rx="3.2" ry="3.8" fill="#7a2b17"/>
+          <circle cx="43" cy="102" r="4" fill="#ff7a6b" opacity=".55"/>
+          <circle cx="77" cy="102" r="4" fill="#ff7a6b" opacity=".55"/>
+          ${spark(24, 58, 6, "#ffc94a")}${spark(98, 48, 5, "#ff9a3c")}${spark(102, 92, 3.5, "#ffc94a")}`;
+      } else if (index === 1) {
+        // Flammori: fröhliche Flamme mit Armen und Füssen
+        body = `${grad("#ff9b3d", "#e8452a", "#fff1a0", "#ffb53b")}
+          <circle cx="60" cy="88" r="52" fill="url(#${id}g)"/>
+          <ellipse cx="47" cy="128" rx="9" ry="5" fill="#c4361f"/>
+          <ellipse cx="73" cy="128" rx="9" ry="5" fill="#c4361f"/>
+          <path d="M27 90 Q12 82 12 66" fill="none" stroke="#e8452a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="12" cy="63" r="5.5" fill="#ff9b3d"/>
+          <path d="M93 96 Q106 100 110 112" fill="none" stroke="#e8452a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="114" r="5.5" fill="#ff9b3d"/>
+          <path d="M60 12 C66 32 78 38 80 20 C94 42 100 64 98 86 C96 112 80 126 60 126 C40 126 24 112 22 86 C20 64 32 48 42 32 C44 44 50 48 54 40 C58 32 58 22 60 12 Z" fill="url(#${id}o)"/>
+          <path d="M60 52 C66 66 80 74 80 94 C80 110 71 120 60 120 C49 120 40 110 40 94 C40 78 54 68 60 52 Z" fill="url(#${id}i)"/>
+          ${eye(50, 84, 6.5, 8, 1.5)}${eye(70, 84, 6.5, 8, 1.5)}
+          <path d="M49 100 Q60 112 71 100" fill="#7a2b17"/>
+          <path d="M53 104 Q60 109 67 104" fill="#ff7a6b"/>
+          <circle cx="41" cy="96" r="4.5" fill="#ff6b5b" opacity=".5"/>
+          <circle cx="79" cy="96" r="4.5" fill="#ff6b5b" opacity=".5"/>
+          ${spark(102, 30, 6, "#ffc94a")}${spark(18, 30, 4.5, "#ff9a3c")}`;
+      } else {
+        // Foronox: grosse, starke Flamme mit Krone aus Flammenspitzen und freundlichem Blick
+        body = `${grad("#ff7a3a", "#a8243f", "#fff7c2", "#ff9f2e")}
+          <circle cx="60" cy="80" r="62" fill="url(#${id}g)"/>
+          <ellipse cx="44" cy="134" rx="12" ry="6" fill="#7e1a33"/>
+          <ellipse cx="76" cy="134" rx="12" ry="6" fill="#7e1a33"/>
+          <path d="M16 98 Q0 88 6 70" fill="none" stroke="#a8243f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="7" cy="66" r="8" fill="#ff7a3a"/>
+          <path d="M104 98 Q120 88 114 70" fill="none" stroke="#a8243f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="113" cy="66" r="8" fill="#ff7a3a"/>
+          <path d="M60 2 C66 20 74 28 80 14 C84 28 92 32 100 18 C112 44 116 70 112 92 C108 118 88 134 60 134 C32 134 12 118 8 92 C4 70 8 44 20 18 C28 32 36 28 40 14 C46 28 54 20 60 2 Z" fill="url(#${id}o)"/>
+          <path d="M60 40 C68 56 88 64 88 90 C88 112 76 126 60 126 C44 126 32 112 32 90 C32 64 52 56 60 40 Z" fill="url(#${id}i)"/>
+          <path d="M39 73 Q46 66 55 70" fill="none" stroke="#4a1020" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M81 73 Q74 66 65 70" fill="none" stroke="#4a1020" stroke-width="4.5" stroke-linecap="round"/>
+          ${eye(47, 88, 7, 8.5, 1)}${eye(73, 88, 7, 8.5, -1)}
+          <path d="M42 102 Q60 122 78 102 Z" fill="#5a1424"/>
+          <path d="M46 104 L74 104 L72 108 L48 108 Z" fill="#fff"/>
+          ${spark(110, 34, 7, "#ffd36b")}${spark(10, 38, 6, "#ffd36b")}${spark(60, -6, 5, "#fff3a8")}`;
+      }
+      return `<svg width="${width}" height="${h}" viewBox="0 0 120 140" aria-hidden="true">${body}</svg>`;
+    }
+
+    const cardInfo = [
+      { name: "Funkso", subtitle: "Der kleine Funke", width: 72 },
+      { name: "Flammori", subtitle: "Die fröhliche Flamme", width: 94 },
+      { name: "Foronox", subtitle: "Der Flammenkönig", width: 112 }
+    ];
+
+    // Gespeicherter Fortschritt (bleibt beim Neuladen erhalten)
+    const STORAGE_KEY = "linwachstum-sammelkarten-v1";
+    let seriesNumber = 1;
+    let unlocked = [false, false, false];
+    let usedSituations = [];
+    let usedGraphs = [];
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s && Array.isArray(s.unlocked) && s.unlocked.length === 3) {
+          seriesNumber = Math.min(3, Math.max(1, s.seriesNumber || 1));
+          unlocked = s.unlocked.map(Boolean);
+          usedSituations = Array.isArray(s.usedSituations) ? s.usedSituations : [];
+          usedGraphs = Array.isArray(s.usedGraphs) ? s.usedGraphs : [];
+        }
+      } catch (e) { /* kein Speicher verfügbar */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ seriesNumber, unlocked, usedSituations, usedGraphs }));
+      } catch (e) { /* kein Speicher verfügbar */ }
+    }
+
+    let calcData;
+    let graphData;
+    let calcXs = [];
+    let graphXs = [];
+    let calcEquationDone = false;
+    let graphEquationDone = false;
+    let calcTasksDone = false;
+    let graphTasksDone = false;
+
+    function shuffle(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Wählt einen Eintrag, der in dieser Runde noch nicht vorkam
+    function pickUnused(list, used) {
+      let free = list.map((_, i) => i).filter(i => !used.includes(i));
+      if (free.length === 0) { used.length = 0; free = list.map((_, i) => i); }
+      const i = free[Math.floor(Math.random() * free.length)];
+      used.push(i);
+      return list[i];
+    }
+
+    function renderProgress(justIndex = -1) {
+      document.getElementById("seriesHeading").textContent = `Aufgabenserie ${seriesNumber} von 3`;
+      document.getElementById("levelBar").innerHTML = [1, 2, 3].map(n => {
+        const state = unlocked[n - 1] ? "done" : (n === seriesNumber ? "current" : "");
+        const label = unlocked[n - 1] ? `✓ Level ${n}` : `Level ${n}`;
+        return `<span class="level-pill ${state}">${label}</span>`;
+      }).join("");
+
+      document.getElementById("cards").innerHTML = cardInfo.map((card, i) => `
+        <div class="collect-card ${unlocked[i] ? "unlocked" : ""}${i === justIndex ? " just-unlocked" : ""}">
+          ${i === justIndex ? burstHtml(i === 2 ? 26 : 16) : ""}
+          <div class="figure">${figureSvg(i, card.width)}</div>
+          <div class="name">${card.name}</div>
+          <div class="subtitle">${card.subtitle}</div>
+          <div class="lock-label">${unlocked[i] ? "KARTE FREIGESCHALTET" : "NOCH GESPERRT"}</div>
+        </div>
+      `).join("");
+    }
+
+    // Funken, die beim Freischalten aus der Karte spritzen
+    function burstHtml(count) {
+      const colors = ["#ffd36b", "#ff9b3d", "#e8452a", "#fff3a8", "#ff6b5b"];
+      let html = "";
+      for (let k = 0; k < count; k++) {
+        const angle = (k / count) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 70 + Math.random() * 70;
+        html += `<span class="burst" style="--dx:${Math.round(Math.cos(angle) * dist)}px;--dy:${Math.round(Math.sin(angle) * dist)}px;--s:${6 + Math.round(Math.random() * 7)}px;--c:${colors[k % colors.length]};--d:${(0.25 + Math.random() * 0.25).toFixed(2)}s"></span>`;
+      }
+      return html;
+    }
+
+    // Grosse Abschlussanimation für Foronox
+    let finaleRunning = false;
+    function showFinale() {
+      const finale = document.getElementById("finale");
+      document.getElementById("finaleFigs").innerHTML =
+        `<div class="side l">${figureSvg(0, 70, "fin")}</div>` +
+        `<div class="king">${figureSvg(2, 190, "fin")}</div>` +
+        `<div class="side r">${figureSvg(1, 90, "fin")}</div>`;
+      finale.hidden = false;
+      document.getElementById("finaleClose").focus();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) startParticles();
+    }
+
+    function closeFinale() {
+      document.getElementById("finale").hidden = true;
+      finaleRunning = false;
+      document.getElementById("cards").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function startParticles() {
+      const canvas = document.getElementById("finaleCanvas");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const resize = () => {
+        canvas.width = innerWidth * dpr;
+        canvas.height = innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      const colors = ["#ffd36b", "#ff9b3d", "#e8452a", "#fff3a8", "#ff6b5b", "#7652bd", "#5fb4ff"];
+      const parts = [];
+      const confetti = (x, y, n) => {
+        for (let k = 0; k < n; k++) {
+          const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+          parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, g: 0.18, size: 5 + Math.random() * 6,
+            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, color: colors[k % colors.length], life: 160, type: "c" });
+        }
+      };
+      const ember = () => parts.push({ x: Math.random() * innerWidth, y: innerHeight + 10, vx: (Math.random() - 0.5) * 0.8,
+        vy: -1.5 - Math.random() * 2.5, g: 0, size: 2 + Math.random() * 4, color: colors[Math.floor(Math.random() * 4)], life: 260, type: "e" });
+
+      setTimeout(() => confetti(innerWidth / 2, innerHeight * 0.4, 140), 700);
+      setTimeout(() => confetti(innerWidth * 0.2, innerHeight * 0.6, 70), 1300);
+      setTimeout(() => confetti(innerWidth * 0.8, innerHeight * 0.6, 70), 1600);
+
+      finaleRunning = true;
+      let t = 0;
+      const step = () => {
+        if (!finaleRunning) { ctx.clearRect(0, 0, innerWidth, innerHeight); return; }
+        t++;
+        if (t % 2 === 0) ember();
+        if (t % 240 === 0) confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.3 + Math.random() * 0.3), 50);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (let k = parts.length - 1; k >= 0; k--) {
+          const p = parts[k];
+          p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life--;
+          if (p.type === "c") { p.vx *= 0.985; p.rot += p.vr; }
+          if (p.life <= 0 || p.y > innerHeight + 40 || p.y < -40) { parts.splice(k, 1); continue; }
+          ctx.globalAlpha = Math.min(1, p.life / 40);
+          ctx.fillStyle = p.color;
+          if (p.type === "c") {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+          } else {
+            ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(step);
+      };
+      addEventListener("resize", resize);
+      requestAnimationFrame(step);
+    }
+
+    function buildTasks(data, containerId, prefix) {
+      // Drei verschiedene x-Werte zwischen 1 und 10, jedes Mal neu gemischt
+      const xs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 3);
+      document.getElementById(containerId).innerHTML = xs.map((x, i) => `
+        <label class="task-row">
+          <span><strong>${i + 1}.</strong> Bei <i>x</i> = ${x} ${data.xName || ""}, ist <i>y</i> =</span>
+          <input type="number" step="any" id="${prefix}${i}" aria-label="Antwort zu Aufgabe ${i + 1}" disabled>
+          <span>${data.yName || ""}</span>
+          <span class="status" id="${prefix}status${i}" aria-live="polite"></span>
+        </label>
+      `).join("");
+      return xs;
+    }
+
+    function newCalc() {
+      calcData = pickUnused(situations, usedSituations);
+      document.getElementById("calcScenario").innerHTML =
+        `<strong>${calcData.name}:</strong> ${calcData.desc}<br>Ergänze die Funktionsgleichung <i>y</i> = <i>a</i> · <i>x</i> + <i>b</i>.`;
+
+      const aInput = document.getElementById("calcA");
+      const bInput = document.getElementById("calcB");
+      aInput.disabled = false;
+      bInput.disabled = false;
+      aInput.value = "";
+      bInput.value = "";
+
+      document.getElementById("checkCalcEquation").disabled = false;
+      document.getElementById("calcEquationFeedback").textContent = "";
+      document.getElementById("calcEquationFeedback").className = "feedback";
+      document.getElementById("calcTasksFeedback").textContent = "";
+      document.getElementById("calcTasksFeedback").className = "feedback";
+
+      calcEquationDone = false;
+      calcTasksDone = false;
+      calcXs = buildTasks(calcData, "calcTaskList", "calcAnswer");
+      setTaskAvailability("calcTasks", "checkCalcTasks", false);
+    }
+
+    function newGraph() {
+      const combo = pickUnused(graphCombos, usedGraphs);
+      graphData = { a: combo.a, b: combo.b, xName: "", yName: "" };
+
+      const aInput = document.getElementById("graphA");
+      const bInput = document.getElementById("graphB");
+      aInput.disabled = false;
+      bInput.disabled = false;
+      aInput.value = "";
+      bInput.value = "";
+
+      document.getElementById("checkGraphEquation").disabled = false;
+      document.getElementById("graphEquationFeedback").textContent = "";
+      document.getElementById("graphEquationFeedback").className = "feedback";
+      document.getElementById("graphTasksFeedback").textContent = "";
+      document.getElementById("graphTasksFeedback").className = "feedback";
+
+      graphEquationDone = false;
+      graphTasksDone = false;
+      graphXs = buildTasks(graphData, "graphTaskList", "graphAnswer");
+      drawGraph(graphData);
+      setTaskAvailability("graphTasks", "checkGraphTasks", false);
+    }
+
+    function setTaskAvailability(areaId, buttonId, enabled) {
+      const area = document.getElementById(areaId);
+      area.classList.toggle("locked", !enabled);
+      area.querySelectorAll("input").forEach(input => input.disabled = !enabled);
+      document.getElementById(buttonId).disabled = !enabled;
+    }
+
+    function checkEquation(aId, bId, data, feedbackId, areaId, buttonId, isCalc) {
+      const aInput = document.getElementById(aId);
+      const bInput = document.getElementById(bId);
+      const feedback = document.getElementById(feedbackId);
+
+      if (aInput.value === "" || bInput.value === "") {
+        feedback.textContent = "Ergänze beide Zahlen der Funktionsgleichung.";
+        feedback.className = "feedback bad";
+        return;
+      }
+
+      const correct = Math.abs(Number(aInput.value) - data.a) < 0.001 &&
+                      Math.abs(Number(bInput.value) - data.b) < 0.001;
+
+      if (correct) {
+        feedback.textContent = `Richtig! Die Funktionsgleichung lautet y = ${data.a} · x + ${data.b}.`;
+        feedback.className = "feedback good";
+        aInput.disabled = true;
+        bInput.disabled = true;
+        document.getElementById(isCalc ? "checkCalcEquation" : "checkGraphEquation").disabled = true;
+        setTaskAvailability(areaId, buttonId, true);
+        if (isCalc) calcEquationDone = true;
+        else graphEquationDone = true;
+      } else {
+        feedback.textContent = "Noch nicht ganz. Prüfe die Zunahme pro Einheit und den Startwert.";
+        feedback.className = "feedback bad";
+      }
+    }
+
+    function checkTasks(data, prefix, xs, feedbackId, isCalc) {
+      let allCorrect = true;
+
+      for (let i = 0; i < 3; i++) {
+        const input = document.getElementById(prefix + i);
+        const status = document.getElementById(prefix + "status" + i);
+        const expected = data.a * xs[i] + data.b;
+        const correct = input.value !== "" && Math.abs(Number(input.value) - expected) < 0.001;
+
+        status.textContent = correct ? "Richtig ✓" : (input.value === "" ? "Noch offen" : "Prüfe nochmals");
+        status.className = "status " + (correct ? "good" : "bad");
+        if (!correct) allCorrect = false;
+      }
+
+      const feedback = document.getElementById(feedbackId);
+      if (allCorrect) {
+        feedback.textContent = "Ausgezeichnet! Alle drei Antworten sind richtig.";
+        feedback.className = "feedback good";
+        for (let i = 0; i < 3; i++) document.getElementById(prefix + i).disabled = true;
+        document.getElementById(isCalc ? "checkCalcTasks" : "checkGraphTasks").disabled = true;
+
+        if (isCalc) calcTasksDone = true;
+        else graphTasksDone = true;
+
+        checkSeriesComplete();
+      } else {
+        feedback.textContent = "Noch nicht alle Antworten stimmen. Setze jeden x-Wert in die Gleichung ein.";
+        feedback.className = "feedback bad";
+      }
+    }
+
+    function checkSeriesComplete() {
+      if (!calcEquationDone || !calcTasksDone || !graphEquationDone || !graphTasksDone) return;
+      const idx = seriesNumber - 1;
+      unlocked[idx] = true;
+      saveState();
+      renderProgress(idx);
+      showSeriesDone(true);
+      document.getElementById("cards").scrollIntoView({ behavior: "smooth", block: "center" });
+      if (idx === 2) setTimeout(showFinale, 1300);
+    }
+
+    // Zeigt den Abschluss-Zustand (auch nach dem Neuladen der Seite)
+    function showSeriesDone(justFinished) {
+      const feedback = document.getElementById("seriesFeedback");
+      const newButton = document.getElementById("newSeries");
+      const hint = document.getElementById("newSeriesHint");
+
+      if (justFinished) {
+        feedback.textContent = `Level ${seriesNumber} abgeschlossen! Deine Sammelkarte ${cardInfo[seriesNumber - 1].name} ist freigeschaltet.`;
+        feedback.className = "feedback good";
+      }
+
+      if (seriesNumber < 3) {
+        const left = 3 - seriesNumber;
+        newButton.disabled = false;
+        newButton.textContent = `Neue Aufgaben erhalten (noch ${left} ${left === 1 ? "Serie" : "Serien"} übrig)`;
+        hint.textContent = "Du kannst insgesamt höchstens zweimal neue Aufgaben generieren.";
+      } else {
+        newButton.disabled = true;
+        newButton.textContent = "Alle drei Levels abgeschlossen";
+        hint.textContent = "Fantastisch! Du hast alle drei Sammelkarten freigeschaltet.";
+      }
+    }
+
+    function resetSeriesControls() {
+      document.getElementById("seriesFeedback").textContent = "";
+      document.getElementById("newSeries").disabled = true;
+      document.getElementById("newSeries").textContent = "Neue Aufgaben erhalten";
+      document.getElementById("newSeriesHint").textContent =
+        "Löse zuerst beide Aufgabentypen vollständig, um die nächste Serie freizuschalten.";
+    }
+
+    function generateNewSeries() {
+      if (seriesNumber >= 3 || !unlocked[seriesNumber - 1]) return;
+      seriesNumber++;
+      resetSeriesControls();
+      newCalc();
+      newGraph();
+      saveState();
+      renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetProgress() {
+      if (!confirm("Willst du wirklich alle Karten und Levels zurücksetzen?")) return;
+      seriesNumber = 1;
+      unlocked = [false, false, false];
+      usedSituations = [];
+      usedGraphs = [];
+      resetSeriesControls();
+      newCalc();
+      newGraph();
+      saveState();
+      renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function drawGraph(data) {
+      const svg = document.getElementById("graph");
+      const left = 78, right = 660, top = 34, bottom = 340;
+      const maxX = 10;
+      const maxY = Math.ceil((data.a * maxX + data.b) / 10) * 10;
+      const xp = x => left + (x / maxX) * (right - left);
+      const yp = y => bottom - (y / maxY) * (bottom - top);
+      const parts = [`<rect width="700" height="430" fill="#fff"/>`];
+
+      for (let x = 0; x <= maxX; x++) {
+        const px = xp(x);
+        parts.push(`<line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}" stroke="${x === 0 ? "#42536a" : "#dfe7f0"}" stroke-width="${x === 0 ? 2.5 : 1}"/>`);
+        parts.push(`<text x="${px}" y="${bottom + 23}" text-anchor="middle" font-size="14" font-weight="${x % 2 === 0 ? 700 : 400}" fill="#40536b">${x}</text>`);
+      }
+
+      for (let y = 0; y <= maxY; y += 10) {
+        const py = yp(y);
+        parts.push(`<line x1="${left}" y1="${py}" x2="${right}" y2="${py}" stroke="${y === 0 ? "#42536a" : "#dfe7f0"}" stroke-width="${y === 0 ? 2.5 : 1}"/>`);
+        parts.push(`<text x="${left - 12}" y="${py + 5}" text-anchor="end" font-size="14" font-weight="700" fill="#40536b">${y}</text>`);
+      }
+
+      parts.push(`<line x1="${xp(0)}" y1="${yp(data.b)}" x2="${xp(maxX)}" y2="${yp(data.a * maxX + data.b)}" stroke="#16845b" stroke-width="4" stroke-linecap="round"/>`);
+
+      for (let x = 0; x <= maxX; x += 2) {
+        const y = data.a * x + data.b;
+        parts.push(`<circle cx="${xp(x)}" cy="${yp(y)}" r="5" fill="#16845b" stroke="white" stroke-width="2"/>`);
+      }
+
+      parts.push(`<text x="${(left + right) / 2}" y="405" text-anchor="middle" font-size="15" font-weight="700" fill="#304056">x-Wert</text>`);
+      parts.push(`<text x="18" y="${(top + bottom) / 2}" text-anchor="middle" font-size="15" font-weight="700" fill="#304056" transform="rotate(-90 18 ${(top + bottom) / 2})">y-Wert</text>`);
+      parts.push(`<text x="${right}" y="${bottom + 48}" text-anchor="end" font-size="12" fill="#66788d">x-Achse</text>`);
+      parts.push(`<text x="${left - 14}" y="${top - 10}" text-anchor="end" font-size="12" fill="#66788d">y-Achse</text>`);
+
+      svg.innerHTML = parts.join("");
+    }
+
+    document.getElementById("checkCalcEquation").addEventListener("click", () =>
+      checkEquation("calcA", "calcB", calcData, "calcEquationFeedback", "calcTasks", "checkCalcTasks", true)
+    );
+    document.getElementById("checkGraphEquation").addEventListener("click", () =>
+      checkEquation("graphA", "graphB", graphData, "graphEquationFeedback", "graphTasks", "checkGraphTasks", false)
+    );
+    document.getElementById("checkCalcTasks").addEventListener("click", () =>
+      checkTasks(calcData, "calcAnswer", calcXs, "calcTasksFeedback", true)
+    );
+    document.getElementById("checkGraphTasks").addEventListener("click", () =>
+      checkTasks(graphData, "graphAnswer", graphXs, "graphTasksFeedback", false)
+    );
+    document.getElementById("newSeries").addEventListener("click", generateNewSeries);
+    document.getElementById("resetProgress").addEventListener("click", resetProgress);
+    document.getElementById("finaleClose").addEventListener("click", closeFinale);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !document.getElementById("finale").hidden) closeFinale();
+    });
+
+    loadState();
+    newCalc();
+    newGraph();
+    saveState();
+    renderProgress();
+    if (unlocked[seriesNumber - 1]) showSeriesDone(false);
+  </script>
+</body>
+</html>
