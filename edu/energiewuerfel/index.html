@@ -1,0 +1,401 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Energiewürfel-Labor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: Werkbank. Links die Tischfläche (Umgebung mit System-Kasten), rechts das Steuerpult. Holzwürfel als einziges Schmuckelement. */
+:root{
+  --bg:#eef0ea; --paper:#fbfcf8; --ink:#1d2420; --muted:#5d675f; --line:#cdd3c9;
+  --table:#e2e7dc; --sysline:#2b332e; --accent:#2f6b4f; --accent-soft:#dcebe2;
+  --ok:#2f7a45; --okbg:#e2f2e6; --bad:#a3442e; --badbg:#f8e6df;
+  --wood1:#e8c99a; --wood2:#d9b07a; --wood3:#c99b62;
+  --fB:#c8352f; --fC:#1d74b8; --fT:#7a3f9e; --fL:#2f9bb8; --fE:#c99400; --fS:#3f8f37;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151a17; --paper:#1d2420; --ink:#e9eee8; --muted:#a3ada5; --line:#38423b;
+  --table:#232b26; --sysline:#c9d2cb; --accent:#7cc39d; --accent-soft:#25382d;
+  --ok:#7fd096; --okbg:#1f3526; --bad:#f09a82; --badbg:#3a2420; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151a17; --paper:#1d2420; --ink:#e9eee8; --muted:#a3ada5; --line:#38423b;
+  --table:#232b26; --sysline:#c9d2cb; --accent:#7cc39d; --accent-soft:#25382d;
+  --ok:#7fd096; --okbg:#1f3526; --bad:#f09a82; --badbg:#3a2420; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit}
+button:focus-visible,.zone:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Kopf */
+header{display:grid;gap:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+.lz{max-width:68ch;color:var(--muted)}
+.law{background:var(--accent-soft);border-radius:10px;padding:14px 18px;max-width:72ch;font-family:var(--display);font-weight:700;font-size:1.15rem}
+.law span{display:block;font-family:var(--body);font-weight:400;font-size:.85rem;color:var(--muted);margin-bottom:2px}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Arbeitsfläche */
+.bench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+
+.stage{background:var(--table);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.zone{border-radius:10px;padding:10px;min-height:120px;cursor:pointer;transition:background .15s}
+.zone.target{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.zone.drag{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.zlabel{font-family:var(--display);font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.zlabel small{font-family:var(--body);font-weight:400;color:var(--muted)}
+.sys{border:2px solid var(--sysline);background:var(--paper);margin:0 auto;width:min(100%,420px)}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:76px;align-content:flex-start}
+.empty{color:var(--muted);font-size:.85rem;align-self:center}
+
+/* Holzwürfel */
+.cube{width:76px;height:76px;border:0;padding:0;cursor:pointer;border-radius:8px;position:relative;
+  background:
+   repeating-linear-gradient(100deg,transparent 0 7px,rgba(120,80,30,.10) 7px 8px,transparent 8px 15px),
+   linear-gradient(145deg,var(--wood1),var(--wood2) 60%,var(--wood3));
+  box-shadow:inset -3px -4px 0 rgba(110,70,25,.25),0 3px 6px rgba(0,0,0,.18);
+  display:grid;place-items:center;transition:transform .15s}
+.cube:hover{transform:translateY(-2px)}
+.cube[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:3px;transform:translateY(-3px)}
+.face{width:58px;height:58px;border-radius:50%;background:#fbfaf6;display:grid;place-items:center;align-content:center;gap:0}
+.face b{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1}
+.face small{font-size:.5rem;line-height:1.05;color:#555;text-align:center;max-width:52px}
+.spin{animation:spin .45s ease}
+.pop{animation:pop .3s ease}
+@keyframes spin{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.spin,.pop{animation:none}.cube{transition:none}}
+
+/* Bilanz */
+.balance{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.92rem}
+.balance strong{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:2px 9px;font-weight:700;font-size:.82rem;color:#fff;font-variant-numeric:tabular-nums}
+
+/* Steuerpult */
+.ctrl{display:grid;gap:16px}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.phase-head h3{font-size:1.25rem}
+.step{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px}
+.dot{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.dot.done{background:var(--ok)}.dot.now{background:var(--accent)}
+.instr{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:.95rem}
+.lbl{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fbtn{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 4px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;font-size:.82rem}
+.fbtn b{font-family:var(--display);font-size:1.1rem}
+.fbtn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--accent-soft);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.fb{border-radius:8px;padding:10px 12px;font-size:.93rem}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.info{background:var(--accent-soft)}
+.fb p{margin:0;color:var(--ink)}
+.fb strong{display:block}
+.counts{display:flex;gap:18px;font-size:.9rem;color:var(--muted)}
+.counts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:.85rem;display:grid;gap:3px}
+.log li{display:flex;gap:8px}
+.tag{font-size:.7rem;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap;align-self:start;margin-top:2px}
+.tag.u{background:#efe1f5;color:#5d2b7a}.tag.t{background:#dcecf7;color:#1a5c8f}.tag.x{background:var(--badbg);color:var(--bad)}
+
+/* unten */
+.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.panel h2{font-size:1.35rem;margin-bottom:10px}
+.qs{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:.9rem}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend b{font-family:var(--display);font-size:1.2rem;width:1.2em;text-align:center}
+.quiz{display:grid;gap:18px}
+.q p{margin:0 0 6px;font-weight:700}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.qfb{font-size:.88rem;color:var(--muted);margin-top:6px}
+.score{font-family:var(--display);font-weight:700}
+.labtools{display:grid;gap:8px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Natur und Technik 7 · K5 Energie erkunden · LZ7</div>
+    <h1>Energiewürfel-Labor</h1>
+    <p class="lz">Ich verstehe den Energieerhaltungssatz und kann ihn erklären. Mit dem Energiewürfelmodell kann ich Energieumwandlung und Energietransport nachvollziehen und damit die Energieerhaltung aufzeigen.</p>
+    <div class="law"><span>Energieerhaltungssatz</span>«Energie kann nur umgewandelt oder transportiert, nicht aber erschaffen oder vernichtet werden.»</div>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="bench">
+    <section class="stage" aria-label="Arbeitsfläche">
+      <div class="zone" id="zone-env" data-zone="env" tabindex="0" aria-label="Umgebung">
+        <div class="zlabel">Umgebung <small>Würfel hierher schieben = Energietransport</small></div>
+        <div class="tray" id="tray-env"></div>
+      </div>
+      <div class="zone sys" id="zone-sys" data-zone="sys" tabindex="0">
+        <div class="zlabel"><span id="sysname">System</span></div>
+        <div class="tray" id="tray-sys"></div>
+      </div>
+      <div class="balance">
+        <span>Energie gesamt: <strong id="total">6</strong> Würfel</span>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
+
+    <aside class="panel ctrl" aria-label="Steuerung">
+      <div>
+        <div class="phase-head"><h3 id="ptitle"></h3><span class="step" id="pstep"></span></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="instr" id="ptext"></div>
+
+      <div>
+        <div class="lbl" id="sel-lbl">Würfel antippen, um ihn auszuwählen</div>
+        <div class="faces" id="faces"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-move" disabled>Schieben</button>
+        <button class="btn ghost" id="btn-desel" disabled>Abwählen</button>
+      </div>
+
+      <div class="row" id="phase-btns">
+        <button class="btn primary" id="btn-check">Prüfen</button>
+        <button class="btn" id="btn-next" hidden>Nächste Phase</button>
+        <button class="btn ghost" id="btn-hint">Tipp</button>
+        <button class="btn ghost" id="btn-sol">Lösung zeigen</button>
+      </div>
+      <div class="labtools" id="labtools" hidden>
+        <div class="row">
+          <button class="btn ghost" id="btn-create">Würfel erschaffen</button>
+          <button class="btn ghost" id="btn-destroy">Würfel vernichten</button>
+          <button class="btn ghost" id="btn-reset">Neu starten</button>
+        </div>
+      </div>
+      <div id="fb" role="status" aria-live="polite"></div>
+
+      <div>
+        <div class="counts"><span>Umwandlungen: <b id="cU">0</b></span><span>Transporte: <b id="cT">0</b></span></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lower">
+    <section class="panel">
+      <h2>Die vier Energiewürfel-Fragen</h2>
+      <ol class="qs">
+        <li>Welche Energieformen sind zu Beginn des Vorgangs vorhanden?</li>
+        <li>Welche Energieformen nimmt die Energie zwischen Beginn und Schluss an?</li>
+        <li>Welche Energieformen sind am Schluss vorhanden?</li>
+        <li>Wo sind die Energiewürfel am Ende: noch beim Gegenstand oder in der Umgebung?</li>
+      </ol>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:.92rem"><b style="color:var(--ink)">Drehen</b> heisst Energieumwandlung. <b style="color:var(--ink)">Schieben</b> heisst Energietransport. Die Anzahl Würfel bleibt immer gleich.</p>
+    </section>
+    <section class="panel">
+      <h2>Die sechs Würfelseiten</h2>
+      <div class="legend" id="legend"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Selbsttest zu LZ7</h2>
+    <div class="quiz" id="quiz"></div>
+    <p class="score" id="score"></p>
+  </section>
+</div>
+
+<script>
+const F = {
+  C:{n:'Chemische Energie',c:'var(--fC)'}, B:{n:'Bewegungsenergie',c:'var(--fB)'},
+  L:{n:'Lageenergie',c:'var(--fL)'}, T:{n:'Thermische Energie',c:'var(--fT)'},
+  E:{n:'Elektrische Energie',c:'var(--fE)'}, S:{n:'Strahlungs-, Spann-, Schallenergie',c:'var(--fS)'}
+};
+const ORDER = ['C','B','L','T','E','S'];
+
+const fnOnly = (allowed)=>(st)=>Object.keys(st.sys).concat(Object.keys(st.env)).every(k=>allowed.includes(k));
+
+const SC = [
+ {id:'knicklicht', tab:'Knicklicht', sys:'Knicklicht', n:6, phases:[
+  {t:'Vor dem Knicken', x:'In der Röhre sind zwei Flüssigkeiten mit chemischer Energie. Sechs Würfel stehen für die Energiemenge. Alle zeigen C.', target:{sys:{C:6},env:{}}, h:'Hier musst du nichts verändern. Drück auf «Prüfen».',
+   ok:'Ausgangslage: Die ganze Energie ist als chemische Energie im Knicklicht.'},
+  {t:'Knicken: es leuchtet', x:'Das Glasröhrchen bricht, die Flüssigkeiten mischen sich. Ein Teil der chemischen Energie wird in Licht umgewandelt und in die Umgebung transportiert.', target:{sys:{C:4},env:{S:2}}, h:'Zwei Würfel auf S drehen (Umwandlung) und in die Umgebung schieben (Transport).',
+   ok:'Zwei Würfel wurden gedreht und geschoben: Umwandlung und Transport.'},
+  {t:'Es leuchtet weiter', x:'Weitere chemische Energie wird zu Licht. Die Luft um das Knicklicht wird warm: ein Teil wird auch zu thermischer Energie.', target:{sys:{C:1},env:{S:4,T:1}}, h:'Drei weitere Würfel von C auf S drehen und hinausschieben. Einen davon gleich weiter auf T drehen. Ein C bleibt im Knicklicht.',
+   ok:'Ein Würfel C bleibt zurück, weil die Reaktion nicht ganz vollständig abläuft.'},
+  {t:'Das Licht ist aus', x:'Die Reaktion ist vorbei. Das Licht wurde von der Umgebung aufgenommen: Fast die ganze Energie ist jetzt thermische Energie der Luft.', target:{sys:{C:1},env:{T:5}}, h:'Alle S-Würfel in der Umgebung auf T drehen. Das C im Knicklicht bleibt liegen.',
+   ok:'Immer noch sechs Würfel. Die Energie ist nicht weg, sie ist als thermische Energie in der Umgebung verteilt und kaum mehr nutzbar.'}
+ ]},
+ {id:'stromkreis', tab:'Stromkreis mit Lampe', sys:'Stromkreis', n:6, phases:[
+  {t:'Schalter offen', x:'Die Batterie hat eine bestimmte Menge chemische Energie. Solange der Stromkreis offen ist, passiert nichts.', target:{sys:{C:6},env:{}}, h:'Nichts verändern, einfach prüfen.', ok:'Alles ist chemische Energie in der Batterie.'},
+  {t:'Schalter zu: die Lampe leuchtet', x:'Chemische Energie wird zu elektrischer Energie. Die Lampe gibt Licht und Wärme an die Umgebung ab.', target:{sys:{C:3,E:1},env:{T:1,S:1}}, h:'Drei Würfel von C auf E drehen. Zwei davon in der Lampe weiter umwandeln: einen auf S, einen auf T, und beide hinausschieben.', ok:'Batterie → elektrische Energie → Licht und Wärme in der Umgebung.'},
+  {t:'Die Lampe leuchtet weiter', x:'Die Batterie gibt weiter Energie ab. Wieder wird ein Teil zu Licht.', target:{sys:{C:2,E:1},env:{T:1,S:2}}, h:'Ein weiteres C wird zu E, das vorhandene E wird zu S und wandert in die Umgebung.', ok:'Die Batterie leert sich Schritt für Schritt.'},
+  {t:'Kurz vor dem Ende', x:'Noch mehr chemische Energie wird umgewandelt. Licht und Wärme sammeln sich in der Umgebung.', target:{sys:{C:1,E:1},env:{T:2,S:2}}, h:'Im Stromkreis bleiben ein C und ein E. In der Umgebung: zwei S und zwei T.', ok:'Fast die ganze Energie ist schon in der Umgebung.'},
+  {t:'Batterie leer', x:'Die Lampe ist aus. Licht wurde von Wänden und Luft aufgenommen. Alles ist thermische Energie in der Umgebung.', target:{sys:{},env:{T:6}}, h:'Alle Würfel in die Umgebung und auf T drehen.', ok:'Sechs Würfel wie am Anfang. Keine Energie ging verloren, sie wurde entwertet.'}
+ ]},
+ {id:'feuerwerk', tab:'Feuerwerk', sys:'Rakete', n:6, phases:[
+  {t:'1 · Vor dem Zünden', x:'Die Rakete steht bereit. Der Treibstoff speichert chemische Energie.', target:{sys:{C:6},env:{}}, h:'Nichts verändern.', ok:'Nur chemische Energie in der Rakete.'},
+  {t:'2 · Start', x:'Der Treibstoff verbrennt. Die Rakete wird schneller und steigt. Heisse Gase gehen in die Umgebung.', target:{sys:{C:2,B:1,L:1},env:{T:2}}, h:'In der Rakete: zwei C, ein B, ein L. Zwei T in der Umgebung.', ok:'Chemische Energie wird zu Bewegungs-, Lage- und thermischer Energie.'},
+  {t:'3 · Höchster Punkt', x:'Die Rakete wird langsamer und ist ganz oben. Die Bewegungsenergie ist zu Lageenergie geworden.', target:{sys:{C:2,L:2},env:{T:2}}, h:'Das B in der Rakete wird zu L.', ok:'Oben ist die Lageenergie am grössten.'},
+  {t:'4 · Explosion', x:'Die Ladung explodiert: Licht und Knall gehen in die Umgebung.', target:{sys:{L:2},env:{S:2,T:2}}, h:'Die zwei C werden zu S (Licht, Schall) und gehen in die Umgebung.', ok:'S steht hier für Strahlungs- und Schallenergie.'},
+  {t:'5 · Die Hülse fällt', x:'Die leere Hülse fällt herunter. Lageenergie wird zu Bewegungsenergie.', target:{sys:{L:1,B:1},env:{S:2,T:2}}, h:'Ein L der Rakete wird zu B.', ok:'Beim Fallen wechselt L zu B.'},
+  {t:'6 · Am Boden', x:'Die Hülse liegt am Boden. Licht, Schall und Bewegung sind in der Umgebung zu thermischer Energie geworden.', target:{sys:{},env:{T:6}}, h:'Alles in die Umgebung und auf T.', ok:'Am Schluss: sechs T in der Umgebung. Die Gesamtenergie ist gleich geblieben.'}
+ ]},
+ {id:'ebene', tab:'Schiefe Ebene', sys:'Schraubenmutter', n:4, phases:[
+  {t:'Oben auf dem Lineal', x:'Eine Schraubenmutter liegt oben auf einem schiefen Lineal. Sie hat Lageenergie. Hier reichen vier Würfel.', target:{sys:{L:4},env:{}}, h:'Nichts verändern.', ok:'Vier Würfel L: die Mutter ist hoch gelagert.'},
+  {t:'Sie rutscht hinunter', x:'Die Mutter wird schneller und verliert an Höhe. Durch Reibung werden Lineal und Luft ein wenig warm.', check:(st)=>{
+     const s=st.sys, e=st.env;
+     if(!fnOnly(['L','B','T'])(st)) return [false,'Hier kommen nur L, B und T vor.'];
+     if(!(s.L>=1)) return [false,'Die Mutter ist noch nicht unten: Es sollte noch etwas Lageenergie da sein.'];
+     if(!(s.B>=1)) return [false,'Die Mutter bewegt sich. Welche Energieform fehlt?'];
+     if(!((e.T||0)>=1)) return [false,'Denk an die Reibung: Wohin geht die thermische Energie?'];
+     if(s.T) return [false,'Die thermische Energie geht vor allem an Lineal und Luft, also in die Umgebung.'];
+     return [true];
+   }, h:'Ein Teil von L wird zu B. Ein Teil wird durch Reibung zu T und geht in die Umgebung.', sol:{sys:{L:2,B:1},env:{T:1}}, ok:'Lage → Bewegung, und durch Reibung → thermische Energie in der Umgebung.'},
+  {t:'Unten liegt sie still', x:'Die Mutter liegt unten und bewegt sich nicht mehr. Wo ist die Energie jetzt?', check:(st)=>{
+     if(!fnOnly(['T'])(st)) return [false,'Die Mutter ist unten und steht still. Lage- und Bewegungsenergie sind weg umgewandelt.'];
+     if((st.sys.T||0)>(st.env.T||0)) return [false,'Die Wärme bleibt nicht in der Mutter, sie verteilt sich in Lineal und Luft.'];
+     return [true];
+   }, h:'Alle Würfel werden zu T. Die meisten sind in der Umgebung.', sol:{sys:{},env:{T:4}}, ok:'Alles ist thermische Energie, verteilt in Lineal und Luft. Vier Würfel wie am Anfang.'}
+ ]},
+ {id:'labor', tab:'Freies Labor', sys:'Mein System', n:6, free:true, phases:[
+  {t:'Eigenes Szenario', x:'Denk dir einen Vorgang aus (zum Beispiel Velofahren, Föhn, Grillieren) und spiel ihn mit den Würfeln durch. Beantworte dabei die vier Energiewürfel-Fragen. Versuch auch einmal, einen Würfel zu erschaffen oder zu vernichten.', target:null}
+ ]}
+];
+
+let sc, phase, cubes, sel=null, solved=false, nU=0, nT=0, uid=0;
+const $=id=>document.getElementById(id);
+
+function stateCounts(){const st={sys:{},env:{}};cubes.forEach(c=>{st[c.z][c.f]=(st[c.z][c.f]||0)+1});return st}
+function fromTarget(t){const a=[];for(const z of ['sys','env'])for(const k of ORDER)for(let i=0;i<(t[z][k]||0);i++)a.push({id:++uid,f:k,z});return a}
+function eq(a,b){return ORDER.every(k=>(a[k]||0)===(b[k]||0))}
+
+function loadScenario(i){
+  sc=SC[i];phase=0;sel=null;nU=0;nT=0;
+  const p0=sc.phases[0];
+  cubes=fromTarget(p0.target||{sys:{C:6},env:{}});
+  $('log').innerHTML='';
+  document.querySelectorAll('.tab').forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+  $('sysname').textContent=sc.sys;
+  $('phase-btns').hidden=!!sc.free; $('labtools').hidden=!sc.free;
+  try{localStorage.setItem('ewl-tab',i)}catch(e){}
+  setPhase(0);
+}
+function setPhase(k){
+  phase=k;solved=false;const p=sc.phases[k];
+  $('ptitle').textContent=p.t;
+  $('pstep').textContent=sc.free?'':`Phase ${k+1} von ${sc.phases.length}`;
+  $('ptext').textContent=p.x;
+  $('dots').innerHTML=sc.free?'':sc.phases.map((_,j)=>`<span class="dot ${j<k?'done':j===k?'now':''}"></span>`).join('');
+  $('btn-next').hidden=true;$('btn-check').hidden=false;
+  setFb('');render();
+}
+function setFb(html,cls){$('fb').innerHTML=html?`<div class="fb ${cls}">${html}</div>`:''}
+
+function cubeHTML(c){const f=F[c.f];return `<button class="cube" draggable="true" data-id="${c.id}" aria-pressed="${sel===c.id}" aria-label="Würfel ${f.n}"><span class="face"><b style="color:${f.c}">${c.f}</b><small>${f.n.split(',')[0]}</small></span></button>`}
+function render(anim){
+  for(const z of ['sys','env']){
+    const list=cubes.filter(c=>c.z===z);
+    $('tray-'+z).innerHTML=list.length?list.map(cubeHTML).join(''):`<span class="empty">${z==='env'?'Noch keine Energie in der Umgebung':'Keine Würfel mehr im System'}</span>`;
+  }
+  if(anim){const el=document.querySelector(`.cube[data-id="${anim.id}"]`);if(el)el.classList.add(anim.cls)}
+  $('total').textContent=cubes.length;
+  const all={};cubes.forEach(c=>all[c.f]=(all[c.f]||0)+1);
+  $('chips').innerHTML=ORDER.filter(k=>all[k]).map(k=>`<span class="chip" style="background:${F[k].c}">${all[k]} × ${k}</span>`).join('');
+  const s=cubes.find(c=>c.id===sel);
+  $('sel-lbl').textContent=s?`Ausgewählt: ${F[s.f].n}. Drehen auf …`:'Würfel antippen, um ihn auszuwählen';
+  document.querySelectorAll('.fbtn').forEach(b=>b.disabled=!s||b.dataset.f===s.f);
+  $('btn-move').disabled=!s;$('btn-desel').disabled=!s;
+  $('btn-move').textContent=s?(s.z==='sys'?'In die Umgebung schieben':`Ins System «${sc.sys}» schieben`):'Schieben';
+  $('zone-env').classList.toggle('target',!!s&&s.z==='sys');
+  $('zone-sys').classList.toggle('target',!!s&&s.z==='env');
+  $('cU').textContent=nU;$('cT').textContent=nT;
+}
+function log(kind,txt){const li=document.createElement('li');li.innerHTML=`<span class="tag ${kind}">${kind==='u'?'Umwandlung':kind==='t'?'Transport':'Nicht möglich'}</span><span>${txt}</span>`;$('log').prepend(li)}
+
+function rotate(f){const c=cubes.find(c=>c.id===sel);if(!c||c.f===f)return;log('u',`${F[c.f].n} → ${F[f].n}`);c.f=f;nU++;render({id:c.id,cls:'spin'});afterChange()}
+function move(id,to){const c=cubes.find(c=>c.id===id);if(!c)return;to=to||(c.z==='sys'?'env':'sys');if(c.z===to)return;
+  c.z=to;nT++;log('t',`${F[c.f].n} ${to==='env'?'in die Umgebung':'ins System'}`);render({id:c.id,cls:'pop'});afterChange()}
+function afterChange(){if(solved){solved=false;$('btn-next').hidden=true;setFb('')}}
+
+function check(){
+  const p=sc.phases[phase],st=stateCounts();let ok,msg;
+  if(p.check){[ok,msg]=p.check(st)}else{ok=eq(st.sys,p.target.sys)&&eq(st.env,p.target.env);
+    if(!ok){const sOk=eq(st.sys,p.target.sys),eOk=eq(st.env,p.target.env);
+      const nS=Object.values(st.sys).reduce((a,b)=>a+b,0),tS=Object.values(p.target.sys).reduce((a,b)=>a+b,0);
+      msg=nS!==tS?`Im System «${sc.sys}» liegen ${nS} Würfel. Überleg: Wie viel Energie ist in dieser Phase noch beim Gegenstand?`
+        :!sOk?`Die Anzahl im System stimmt, aber nicht alle Energieformen. Prüf die Würfelseiten im System.`
+        :!eOk?'Im System stimmt alles. Schau dir die Würfel in der Umgebung an.':''}}
+  if(ok){solved=true;const last=phase===sc.phases.length-1;
+    setFb(`<strong>Stimmt.</strong><p>${p.ok}</p>${last?'<p style="margin-top:6px"><b>Szenario abgeschlossen.</b> Wähl oben ein weiteres Szenario.</p>':''}`,'ok');
+    $('btn-next').hidden=last;}
+  else setFb(`<strong>Noch nicht ganz.</strong><p>${msg}</p>`,'bad');
+}
+
+/* Ereignisse */
+$('tabs').innerHTML=SC.map((s,i)=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="false">${s.tab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)loadScenario([...b.parentNode.children].indexOf(b))});
+$('faces').innerHTML=ORDER.map(k=>`<button class="fbtn" data-f="${k}" disabled><b style="color:${F[k].c}">${k}</b>${F[k].n.split(' ')[0].replace(',','')}</button>`).join('');
+$('faces').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(b)rotate(b.dataset.f)});
+$('legend').innerHTML=ORDER.map(k=>`<div><b style="color:${F[k].c}">${k}</b>${F[k].n}</div>`).join('');
+
+document.querySelector('.stage').addEventListener('click',e=>{
+  const cb=e.target.closest('.cube');
+  if(cb){const id=+cb.dataset.id;sel=sel===id?null:id;render();return}
+  const z=e.target.closest('.zone');
+  if(z&&sel){move(sel,z.dataset.zone);}
+});
+document.querySelectorAll('.zone').forEach(z=>{
+  z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&sel){e.preventDefault();move(sel,z.dataset.zone)}});
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag')});
+  z.addEventListener('dragleave',()=>z.classList.remove('drag'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');const id=+e.dataTransfer.getData('text/plain');if(id)move(id,z.dataset.zone)});
+});
+document.querySelector('.stage').addEventListener('dragstart',e=>{const cb=e.target.closest('.cube');if(cb)e.dataTransfer.setData('text/plain',cb.dataset.id)});
+$('btn-move').onclick=()=>sel&&move(sel);
+$('btn-desel').onclick=()=>{sel=null;render()};
+$('btn-check').onclick=check;
+$('btn-next').onclick=()=>setPhase(phase+1);
+$('btn-hint').onclick=()=>setFb(`<strong>Tipp</strong><p>${sc.phases[phase].h}</p>`,'info');
+$('btn-sol').onclick=()=>{const p=sc.phases[phase];cubes=fromTarget(p.sol||p.target);sel=null;render();
+  setFb(`<strong>So könnte es aussehen.</strong><p>${p.ok}</p>`,'info');solved=true;$('btn-next').hidden=phase===sc.phases.length-1};
+$('btn-create').onclick=()=>{log('x','Würfel erschaffen');setFb('<strong>Geht nicht.</strong><p>Energie kann nicht erschaffen werden. Du kannst nur drehen (umwandeln) oder schieben (transportieren).</p>','bad')};
+$('btn-destroy').onclick=()=>{log('x','Würfel vernichten');setFb('<strong>Geht nicht.</strong><p>Energie kann nicht vernichtet werden. Auch «verlorene» Energie ist noch da, meist als thermische Energie in der Umgebung.</p>','bad')};
+$('btn-reset').onclick=()=>loadScenario(SC.indexOf(sc));
+
+/* Selbsttest */
+const Q=[
+ {q:'Was sagt der Energieerhaltungssatz?',o:['Energie wird bei jeder Umwandlung weniger.','Energie kann nur umgewandelt oder transportiert werden. Die Gesamtenergie bleibt gleich.','Energie entsteht beim Verbrennen neu.'],a:1,e:'Energie wird weder erschaffen noch vernichtet. Deshalb bleibt die Anzahl Würfel immer gleich.'},
+ {q:'Du drehst einen Würfel von C auf T. Was stellst du damit dar?',o:['Einen Energietransport','Eine Energieumwandlung','Dass Energie verschwindet'],a:1,e:'Drehen heisst: Die Energie wechselt ihre Form.'},
+ {q:'Du schiebst einen T-Würfel vom Knicklicht in die Umgebung. Was stellst du dar?',o:['Einen Energietransport','Eine Energieumwandlung','Eine Energieentwertung ohne Transport'],a:0,e:'Schieben heisst: Die Energie wechselt den Ort, die Form bleibt gleich.'},
+ {q:'Das Knicklicht startet mit sechs Würfeln. Wie viele sind es, wenn es nicht mehr leuchtet?',o:['Einer, nur noch das C','Null, die Energie ist verbraucht','Sechs'],a:2,e:'Fünf T in der Umgebung und ein C im Knicklicht: zusammen sechs.'},
+ {q:'Warum sagt man im Alltag trotzdem, Energie gehe «verloren»?',o:['Weil sie am Schluss meist als thermische Energie in der Umgebung verteilt ist und kaum mehr genutzt werden kann.','Weil Energie tatsächlich verschwindet.','Weil man thermische Energie nicht messen kann.'],a:0,e:'Die Energie ist noch da, hat aber an Wert verloren. Das nennt man Energieentwertung.'}
+];
+let answered={};
+$('quiz').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="qfb" id="qfb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;
+  if(answered[i]!==undefined)return;answered[i]=j===Q[i].a;
+  b.parentNode.querySelectorAll('.opt').forEach((x,k)=>{if(k===Q[i].a)x.classList.add('right');else if(k===j)x.classList.add('wrong')});
+  $('qfb'+i).textContent=(j===Q[i].a?'Richtig. ':'Nicht ganz. ')+Q[i].e;
+  const n=Object.keys(answered).length;if(n===Q.length){const r=Object.values(answered).filter(Boolean).length;$('score').textContent=`${r} von ${Q.length} richtig.`}});
+
+let start=0;try{start=+localStorage.getItem('ewl-tab')||0}catch(e){}
+loadScenario(Math.min(start,SC.length-1));
+</script>
+
+</body></html>

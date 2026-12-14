@@ -40,12 +40,12 @@ h1 small{display:block;font-size:.32em;letter-spacing:-.02em;color:var(--ink);te
 /* Filter */
 .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
 .bar .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--ln);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip{flex:none;border:1px solid var(--ln);background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .chip .n{color:var(--mu);margin-left:4px;font-size:12px}
 .chip[aria-pressed=true] .n{color:#bbb}
-.search{margin-left:auto;flex:none;border:1px solid var(--ln);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;width:200px}
+.search{margin-left:auto;flex:none;border:1px solid var(--ln);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;width:150px}
 .search:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
 
 /* Karten */
@@ -98,7 +98,7 @@ footer a:hover{color:var(--ac)}
   <section class="hero">
     <h1><small>Apps rund um den Unterricht</small>Projekte</h1>
     <div>
-      <p>Lernumgebungen, Spiele und Workshop-Seiten für die Oberstufe. Alles läuft direkt im Browser, ohne Anmeldung und ohne Installation.</p>
+      <p>Lernumgebungen, Spiele, Werkzeuge und Workshop-Seiten für die Oberstufe. Alles läuft direkt im Browser, ohne Anmeldung und ohne Installation.</p>
       <div class="stats">
         <div><strong id="sTotal">0</strong>Projekte</div>
         <div><strong id="sCats">0</strong>Bereiche</div>
@@ -155,15 +155,59 @@ const PROJECTS = [
     img:'img/pyramiden.jpg', updated:'2026-10-18' },
   { repo:'oscmakeit.github.io', owner:'oscmakeit', url:'https://oscmakeit.github.io/', title:'Makerspace OSC', cat:'Makerspace',
     text:'Projektgalerie des Makerspace: Produkte mit Beschrieb und Anleitungen zum Nachbauen.',
-    img:'img/oscmakeit.jpg', updated:'2026-12-10' },
+    img:'img/oscmakeit.jpg', updated:'2026-12-10', external:true },
+
+  /* Lernseiten im Ordner edu/ dieses Repositorys */
+  { edu:'emmas-foto', title:'Emmas Foto unterwegs', cat:'Informatik',
+    text:'Wie kommt ein Foto aufs Handy? Infrastruktur, Daten und Internetdienste, erklärt mit Strassen und Lastwagen.',
+    img:'img/emmas-foto.jpg', updated:'2026-12-08' },
+  { edu:'strom-openair', title:'Strom fürs Openair', cat:'Informatik',
+    text:'Kabel verlegen, bis alle Orte Strom haben. Der minimale Spannbaum als Festival-Rätsel, mit dem Prim-Verfahren.',
+    img:'img/strom-openair.jpg', updated:'2026-12-08' },
+  { edu:'internet-ausfallsicher', title:'Wie ausfallsicher ist das Internet?', cat:'Informatik',
+    text:'Welche Router und Kabel müssen ausfallen, damit Europa und die USA getrennt sind? Auf der Karte ausprobieren.',
+    img:'img/internet-ausfallsicher.jpg', updated:'2026-12-07' },
+  { edu:'weg-des-fotos', title:'Der Weg des Fotos', cat:'Informatik',
+    text:'Welchen Weg nimmt ein Foto von der Schweiz in die USA und zurück? Route über Router und Kabel auf der Weltkarte.',
+    img:'img/weg-des-fotos.jpg', updated:'2026-12-07' },
+  { edu:'gruppengenerator', title:'Gruppengenerator', cat:'Für Lehrpersonen',
+    text:'Klasse zufällig in Gruppen einteilen, mit Leiter:innen, Präsentationsmodus und möglichst ohne Wiederholungen.',
+    img:'img/gruppengenerator.jpg', updated:'2026-11-27' },
+  { edu:'gewichtskraft', title:'Die Gewichtskraft', cat:'Natur und Technik',
+    text:'Anziehungskraft der Erde, Gewicht und Masse, Kraftmesser und der Vergleich von Erde, Mond und Jupiter.',
+    img:'img/gewichtskraft.jpg', updated:'2026-11-19' },
+  { edu:'lineares-wachstum-profi', title:'Lineares Wachstum: Profi', cat:'Mathematik',
+    text:'Lineare Funktionen mit Dezimalzahlen und grösseren Werten. Gleichungen aufstellen und Sammelkarten gewinnen.',
+    img:'img/lineares-wachstum-profi.jpg', updated:'2026-11-18' },
+  { edu:'pixel-vektor', title:'Pixel oder Vektor?', cat:'Informatik',
+    text:'Pixel- und Vektorgrafik im Vergleich: heranzoomen, verändern und den Unterschied selber entdecken.',
+    img:'img/pixel-vektor.jpg', updated:'2026-11-18' },
+  { edu:'sitzplan', title:'Sitzplan-Generator', cat:'Für Lehrpersonen',
+    text:'Raum einrichten, Klasse erfassen und Sitzplan erstellen. Funktioniert auch offline.',
+    img:'img/sitzplan.jpg', updated:'2026-11-17' },
+  { edu:'tauchgang', title:'Forschungstauchgang', cat:'Mathematik',
+    text:'Meerestiere im Koordinatensystem verstecken und aufspüren, zu zweit an einem Gerät.',
+    img:'img/tauchgang.jpg', updated:'2026-11-16' },
+  { edu:'schiffe-versenken', title:'Schiffe versenken', cat:'Mathematik',
+    text:'Der Klassiker im Koordinatensystem von (−7|−7) bis (7|7), zu zweit an einem Gerät.',
+    img:'img/schiffe-versenken.jpg', updated:'2026-11-16' },
+  { edu:'fotosynthese', title:'Fotosynthese-Labor', cat:'Natur und Technik',
+    text:'Wasserpest im Becherglas: Licht, CO₂ und Temperatur verändern und die Sauerstoffblasen zählen.',
+    img:'img/fotosynthese.jpg', updated:'2026-11-16' },
+  { edu:'energiewandler', title:'Energiewandler-Werkstatt', cat:'Natur und Technik',
+    text:'Energiewandler und Umwandlungsketten: Ketten bauen und prüfen, Solarauto und Wirkungsgrade vergleichen.',
+    img:'img/energiewandler.jpg', updated:'2026-10-26' },
+  { edu:'energiewuerfel', title:'Energiewürfel-Labor', cat:'Natur und Technik',
+    text:'Energieerhaltung mit dem Würfelmodell: drehen heisst umwandeln, schieben heisst transportieren. Mit Selbsttest.',
+    img:'img/energiewuerfel.jpg', updated:'2026-10-26' },
 ];
-const CAT_ORDER = ['Mathematik','Informatik','Spiele & Basteln','Weiterbildung','Makerspace','Weitere'];
+const CAT_ORDER = ['Mathematik','Natur und Technik','Informatik','Für Lehrpersonen','Spiele & Basteln','Weiterbildung','Makerspace','Weitere'];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => new Date(d).toLocaleDateString('de-CH', {day:'numeric', month:'short', year:'numeric'});
-const pageUrl = p => p.url || `https://${USER}.github.io/${p.repo}/`;
-const codeUrl = p => `https://github.com/${p.owner || USER}/${p.repo}`;
+const pageUrl = p => p.edu ? `edu/${p.edu}/` : (p.url || `https://${USER}.github.io/${p.repo}/`);
+const codeUrl = p => p.edu ? `https://github.com/${USER}/${USER}.github.io/tree/main/edu/${p.edu}` : `https://github.com/${p.owner || USER}/${p.repo}`;
 const isNew = d => (Date.now() - new Date(d)) < 1000*60*60*24*14;
 
 let items = PROJECTS.slice();
@@ -189,7 +233,7 @@ function render(){
       <h2><a href="${pageUrl(p)}" target="_blank" rel="noopener">${esc(p.title)}</a></h2>
       <p>${esc(p.text)}</p>
       <div class="links">
-        <a class="open" href="${pageUrl(p)}" target="_blank" rel="noopener">Öffnen ↗</a>
+        <a class="open" href="${pageUrl(p)}" target="_blank" rel="noopener">${p.external ? 'Eigene Seite ↗' : 'Öffnen ↗'}</a>
         <a class="code" href="${codeUrl(p)}" target="_blank" rel="noopener">Code</a>
       </div>
     </article>`).join('') : '<p class="empty">Nichts gefunden.</p>';
@@ -222,7 +266,7 @@ fetch(`https://api.github.com/users/${USER}/repos?per_page=100`)
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(repos => {
     repos.forEach(r => {
-      const p = items.find(x => x.repo === r.name && !x.owner);
+      const p = items.find(x => x.repo && x.repo === r.name && !x.owner);
       if (p) { p.updated = r.pushed_at; return; }
       if (r.fork || r.archived || r.name === `${USER}.github.io`) return;
       items.push({

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotosynthese-Labor</title>
+<style>
+:root{
+  --paper:#f4f1e8; --ink:#1e2622; --muted:#5e655f; --line:#cdc6b2;
+  --green:#2e5b3a; --leaf:#5a8f4e; --accent:#b8430f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{
+  margin:0;color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-image:
+    linear-gradient(rgba(110,135,160,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(110,135,160,.13) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 20px 70px}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.kicker{font:12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,42px);line-height:1.05;margin:8px 0 0}
+.sub{margin:8px 0 0;color:var(--muted);max-width:54ch}
+.stamp{font:12px/1.35 var(--mono);border:1.5px solid var(--ink);padding:6px 9px;transform:rotate(-1.5deg);background:var(--paper)}
+section{margin-top:30px}
+h2{font-family:var(--serif);font-size:23px;font-weight:600;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+h2 .n{font:600 13px/1 var(--mono);border:1.5px solid var(--ink);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none}
+p{margin:0 0 10px}
+.hint{color:var(--muted);font-size:14.5px}
+
+textarea{width:100%;min-height:70px;font:inherit;color:var(--ink);background:#fbfaf5;border:1.5px solid var(--ink);border-radius:2px;padding:10px 12px;resize:vertical;
+  background-image:linear-gradient(transparent 27px,var(--line) 28px);background-size:100% 28px;line-height:28px;background-attachment:local}
+textarea:focus,input:focus-visible,button:focus-visible{outline:3px solid #e9b44c;outline-offset:2px}
+
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:820px){.lab{grid-template-columns:1fr}}
+.bench{background:#fbfaf5;border:1.5px solid var(--ink);position:relative}
+.bench svg{display:block;width:100%;height:auto}
+.label{position:absolute;font:11px/1.2 var(--mono);color:var(--muted)}
+
+.ctrl{margin-bottom:20px}
+.ctrl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ctrl label{font-weight:600}
+.val{font:600 17px var(--mono)}
+.ctrl small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:3px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:22px;margin-top:-10px;background:var(--paper);border:2px solid var(--ink);border-radius:2px;cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:18px;background:var(--paper);border:2px solid var(--ink);border-radius:2px;cursor:grab}
+input[type=range]:disabled{opacity:.45}
+.ticks{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-top:-2px}
+
+.measure{border-top:1.5px dashed var(--ink);padding-top:16px;margin-top:6px}
+.counter{display:flex;gap:18px;align-items:flex-end;margin-bottom:14px}
+.big{font:600 54px/1 var(--mono);color:var(--accent);min-width:2.2ch}
+.clock{font:15px var(--mono);color:var(--muted)}
+.bar{height:6px;border:1.5px solid var(--ink);margin:6px 0 0;width:160px}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+button{font:600 15px/1 system-ui,sans-serif;padding:11px 16px;border:1.5px solid var(--ink);border-radius:2px;cursor:pointer;background:var(--paper);color:var(--ink)}
+button.primary{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.45;cursor:default}
+button.link{border:0;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.check{display:flex;gap:8px;align-items:center;font-size:14.5px;margin:12px 0 0}
+.check input{width:18px;height:18px;accent-color:var(--ink)}
+.result{margin-top:14px;padding:12px 14px;border-left:4px solid var(--accent);background:#fbf3ec;display:none}
+.result.show{display:block}
+.result input{font:600 18px var(--mono);width:90px;padding:6px 8px;border:1.5px solid var(--ink);border-radius:2px;background:#fff;margin:0 8px}
+
+table{width:100%;border-collapse:collapse;background:#fbfaf5;font-size:15px}
+th,td{border:1.5px solid var(--ink);padding:8px 10px;text-align:right}
+th{font-weight:600;background:#ece8db;text-align:right}
+th:first-child,td:first-child{text-align:center;width:52px}
+td{font-family:var(--mono)}
+td.chg{background:#fde7d4;font-weight:700}
+td.empty{text-align:center;font-family:inherit;color:var(--muted);font-style:italic}
+.warn{margin-top:10px;padding:10px 12px;border:1.5px solid var(--accent);color:#7a2c0a;background:#fff6ef;display:none}
+.warn.show{display:block}
+.legend{font-size:13.5px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-block;width:12px;height:12px;background:#fde7d4;border:1px solid var(--ink);vertical-align:-1px;margin-right:4px}
+.copybox{width:100%;margin-top:10px;font:13px var(--mono);display:none;min-height:110px;background:#fff;line-height:1.4;background-image:none}
+
+ol.q{padding-left:22px;margin:0}
+ol.q li{margin-bottom:10px;padding-left:4px}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="kicker">Natur und Technik · Zyklus 3</div>
+    <h1>Fotosynthese-Labor</h1>
+    <p class="sub">Wasserpest im Becherglas: Wie viele Sauerstoffblasen entstehen, wenn du Licht, CO₂ oder Temperatur veränderst?</p>
+  </div>
+  <div class="stamp">Versuchsprotokoll<br>Datum: <span id="today"></span></div>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Vermutung</h2>
+  <p class="hint">Bevor du misst: Welche Grösse willst du untersuchen, und was erwartest du?</p>
+  <textarea id="hypo" placeholder="Wenn ich ... erhöhe, dann ..."></textarea>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Versuch</h2>
+  <div class="lab">
+    <div class="bench">
+      <svg id="scene" viewBox="0 0 440 420" role="img" aria-label="Becherglas mit Wasserpest, Lampe und Thermometer">
+        <defs>
+          <clipPath id="waterClip"><rect x="142" y="118" width="176" height="265"/></clipPath>
+        </defs>
+        <!-- Tisch -->
+        <line x1="0" y1="392" x2="440" y2="392" stroke="#1e2622" stroke-width="2"/>
+        <g stroke="#1e2622" stroke-width="1" opacity=".35">
+          <line x1="10" y1="400" x2="30" y2="392"/><line x1="60" y1="400" x2="80" y2="392"/><line x1="110" y1="400" x2="130" y2="392"/>
+          <line x1="210" y1="400" x2="230" y2="392"/><line x1="290" y1="400" x2="310" y2="392"/><line x1="350" y1="400" x2="370" y2="392"/>
+        </g>
+        <!-- Lampe -->
+        <g stroke="#1e2622" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="18" y="380" width="52" height="12" fill="#f4f1e8"/>
+          <path d="M44 380 L44 230 L76 150"/>
+          <circle cx="44" cy="230" r="4" fill="#f4f1e8"/>
+          <path d="M66 104 L112 118 L100 146 L60 128 Z" fill="#f4f1e8"/>
+        </g>
+        <circle id="bulb" cx="104" cy="128" r="7" fill="#f3cf5a" stroke="#1e2622" stroke-width="1.5"/>
+
+        <!-- Wasser -->
+        <rect id="water" x="142" y="118" width="176" height="265" fill="#d8e7eb"/>
+        <g id="co2" clip-path="url(#waterClip)"></g>
+        <polygon id="cone" points="104,112 318,140 318,383 104,142" fill="#f3cf5a" opacity=".25" style="mix-blend-mode:multiply"/>
+        <line x1="142" y1="118" x2="318" y2="118" stroke="#6f8f99" stroke-width="1.5"/>
+
+        <!-- Pflanze -->
+        <g id="plant"></g>
+        <rect x="204" y="366" width="34" height="14" rx="5" fill="#9a9a90" stroke="#1e2622" stroke-width="1.5"/>
+
+        <!-- Blasen -->
+        <g id="bubbles" clip-path="url(#waterClip)"></g>
+
+        <!-- Thermometer -->
+        <g>
+          <rect x="285" y="52" width="12" height="312" rx="6" fill="#fbfaf5" stroke="#1e2622" stroke-width="1.8"/>
+          <rect id="merc" x="289" y="200" width="4" height="160" fill="#b8430f"/>
+          <circle cx="291" cy="366" r="10" fill="#b8430f" stroke="#1e2622" stroke-width="1.8"/>
+          <g id="thTicks" stroke="#1e2622" stroke-width="1"></g>
+        </g>
+
+        <!-- Becherglas -->
+        <path d="M134 76 L142 84 L142 373 Q142 385 154 385 L306 385 Q318 385 318 373 L318 84 L326 76" fill="none" stroke="#1e2622" stroke-width="2.5" stroke-linejoin="round"/>
+        <g stroke="#1e2622" stroke-width="1.2" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#5e655f">
+          <line x1="148" y1="330" x2="160" y2="330"/><text x="163" y="333" stroke="none">100</text>
+          <line x1="148" y1="275" x2="160" y2="275"/><text x="163" y="278" stroke="none">200</text>
+          <line x1="148" y1="220" x2="160" y2="220"/><text x="163" y="223" stroke="none">300</text>
+          <line x1="148" y1="165" x2="160" y2="165"/><text x="163" y="168" stroke="none">400</text>
+        </g>
+
+        <!-- Beschriftung -->
+        <g font-family="ui-monospace,Menlo,monospace" font-size="10.5" fill="#5e655f">
+          <text x="12" y="88">Lampe</text>
+          <text x="334" y="130">Schnittstelle</text>
+          <line x1="332" y1="134" x2="226" y2="150" stroke="#5e655f" stroke-width=".8" stroke-dasharray="2 2"/>
+          <text x="334" y="250">Wasserpest</text>
+          <line x1="332" y1="246" x2="240" y2="250" stroke="#5e655f" stroke-width=".8" stroke-dasharray="2 2"/>
+          <text x="306" y="44" text-anchor="middle" id="thLabel">22 °C</text>
+        </g>
+      </svg>
+    </div>
+
+    <div>
+      <div class="ctrl">
+        <div class="row"><label for="L">Licht</label><span class="val" id="Lv">70 %</span></div>
+        <input type="range" id="L" min="0" max="100" step="5" value="70">
+        <div class="ticks"><span>dunkel</span><span>volle Lampe</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="row"><label for="C">CO₂ im Wasser</label><span class="val" id="Cv">50 %</span></div>
+        <input type="range" id="C" min="0" max="100" step="5" value="50">
+        <div class="ticks"><span>abgekocht</span><span>viel Natron</span></div>
+        <small>Im Versuch gibt man Natron (NaHCO₃) ins Wasser, damit mehr CO₂ gelöst ist.</small>
+      </div>
+      <div class="ctrl">
+        <div class="row"><label for="T">Temperatur</label><span class="val" id="Tv">22 °C</span></div>
+        <input type="range" id="T" min="5" max="45" step="1" value="22">
+        <div class="ticks"><span>5 °C</span><span>45 °C</span></div>
+      </div>
+
+      <div class="measure">
+        <div class="counter">
+          <div class="big" id="count">0</div>
+          <div>
+            <div class="clock">Blasen · <span id="clock">0:00</span> / 1:00 min</div>
+            <div class="bar"><i id="prog"></i></div>
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" id="start">Messung starten</button>
+          <button id="stop" hidden>Abbrechen</button>
+        </div>
+        <label class="check"><input type="checkbox" id="self"> Ich zähle die Blasen selbst</label>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Messwerte</h2>
+  <p class="hint">Verändere pro Messung nur eine Grösse. Was sich gegenüber der Zeile davor geändert hat, wird markiert.</p>
+  <table>
+    <thead><tr><th>Nr.</th><th>Licht</th><th>CO₂</th><th>Temperatur</th><th>Blasen pro Minute</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="legend"><span></span>verändert gegenüber der vorherigen Messung</div>
+  <div class="warn" id="warn">In der letzten Messung hast du mehr als eine Grösse verändert. So kannst du nicht sagen, welche Grösse die Wirkung hatte.</div>
+  <div class="btns" style="margin-top:12px">
+    <button class="link" id="undo">Letzte Zeile löschen</button>
+    <button class="link" id="clear">Tabelle leeren</button>
+    <button class="link" id="copy">Tabelle kopieren</button>
+  </div>
+  <textarea class="copybox" id="copybox" readonly></textarea>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Auswerten</h2>
+  <ol class="q">
+    <li>Stimmt deine Vermutung? Begründe mit deinen Messwerten.</li>
+    <li>Gib immer mehr Licht. Ab wann steigt die Blasenzahl kaum noch? Welche Grösse bremst dann die Fotosynthese?</li>
+    <li>Was passiert über 35 °C? Erkläre, warum es der Pflanze nicht hilft, wenn es immer wärmer wird.</li>
+    <li>Was ist in den Blasen drin, und woher kommt dieser Stoff?</li>
+  </ol>
+</section>
+
+<footer>Die Werte sind modellhaft, nicht gemessen. Die Simulation ersetzt den echten Versuch nicht, sie ergänzt ihn.</footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const DUR = 15000;           // eine simulierte Minute = 15 s
+  const SRC = {x:215, y:150};  // Schnittstelle
+  const SURFACE = 120;
+
+  const d = new Date();
+  $("today").textContent = d.toLocaleDateString("de-CH");
+
+  // ---------- Modell ----------
+  function rate(L, C, T){
+    const fL = 1 - Math.exp(-L/30);
+    const fC = 1 - Math.exp(-(C+2)/28);
+    const fT = T <= 28 ? Math.exp(-Math.pow((T-28)/14,2)) : Math.exp(-Math.pow((T-28)/7,2));
+    return 48 * Math.min(fL, fC) * fT;
+  }
+  const vals = () => ({L:+$("L").value, C:+$("C").value, T:+$("T").value});
+
+  // ---------- Pflanze zeichnen ----------
+  (function drawPlant(){
+    const g = $("plant");
+    const stem = document.createElementNS(NS,"path");
+    stem.setAttribute("d","M215 150 C212 210, 226 260, 218 300 S222 350, 221 372");
+    stem.setAttribute("stroke","#2e5b3a"); stem.setAttribute("stroke-width","3");
+    stem.setAttribute("fill","none"); stem.setAttribute("stroke-linecap","round");
+    g.appendChild(stem);
+    const len = stem.getTotalLength ? stem.getTotalLength() : 225;
+    for(let s = 16; s < len - 14; s += 20){
+      const p = stem.getPointAtLength(s);
+      const angles = (Math.round(s/20) % 2) ? [-35, 35, 180] : [-150, -30, 15, 160];
+      angles.forEach(a => {
+        const e = document.createElementNS(NS,"ellipse");
+        e.setAttribute("cx", p.x); e.setAttribute("cy", p.y);
+        e.setAttribute("rx", 11); e.setAttribute("ry", 3.2);
+        e.setAttribute("fill", "#5a8f4e"); e.setAttribute("stroke","#2e5b3a"); e.setAttribute("stroke-width",".8");
+        const rot = a + (s % 7) - 3;
+        e.setAttribute("transform", `rotate(${rot} ${p.x} ${p.y}) translate(10 0)`);
+        g.appendChild(e);
+      });
+    }
+    // Schnittkante
+    const cut = document.createElementNS(NS,"line");
+    cut.setAttribute("x1",211); cut.setAttribute("y1",151); cut.setAttribute("x2",219); cut.setAttribute("y2",149);
+    cut.setAttribute("stroke","#1e2622"); cut.setAttribute("stroke-width","1.5");
+    g.appendChild(cut);
+  })();
+
+  // ---------- CO2-Punkte ----------
+  const co2Pts = [];
+  (function(){
+    let seed = 7;
+    const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+    for(let i=0;i<70;i++) co2Pts.push([148 + rnd()*132, 128 + rnd()*248]);
+  })();
+  function drawCO2(C){
+    const g = $("co2"); g.innerHTML = "";
+    const n = Math.round(C/100*70);
+    for(let i=0;i<n;i++){
+      const c = document.createElementNS(NS,"circle");
+      c.setAttribute("cx",co2Pts[i][0]); c.setAttribute("cy",co2Pts[i][1]); c.setAttribute("r",1.4);
+      c.setAttribute("fill","#6f8f99"); c.setAttribute("opacity",".55");
+      g.appendChild(c);
+    }
+  }
+
+  // ---------- Thermometer-Skala ----------
+  (function(){
+    const g = $("thTicks");
+    for(let t=0;t<=50;t+=10){
+      const y = tY(t);
+      const l = document.createElementNS(NS,"line");
+      l.setAttribute("x1",297); l.setAttribute("x2",303); l.setAttribute("y1",y); l.setAttribute("y2",y);
+      g.appendChild(l);
+    }
+  })();
+  function tY(t){ return 352 - (t/50)*286; }
+
+  function mix(a,b,t){ return Math.round(a+(b-a)*t); }
+
+  // ---------- Anzeige ----------
+  function render(){
+    const v = vals();
+    $("Lv").textContent = v.L + " %";
+    $("Cv").textContent = v.C + " %";
+    $("Tv").textContent = v.T + " °C";
+    $("thLabel").textContent = v.T + " °C";
+    $("cone").setAttribute("opacity", (v.L/100*0.45).toFixed(2));
+    $("bulb").setAttribute("fill", v.L === 0 ? "#e9e6dc" : "#f3cf5a");
+    $("bulb").setAttribute("opacity", (0.35 + v.L/100*0.65).toFixed(2));
+    const y = tY(v.T);
+    $("merc").setAttribute("y", y); $("merc").setAttribute("height", 360 - y);
+    const t = (v.T-5)/40;
+    $("water").setAttribute("fill", `rgb(${mix(208,232,t)},${mix(229,228,t)},${mix(238,214,t)})`);
+    drawCO2(v.C);
+  }
+  ["L","C","T"].forEach(id => $(id).addEventListener("input", render));
+
+  // ---------- Blasen ----------
+  const live = [];
+  function spawn(){
+    const c = document.createElementNS(NS,"circle");
+    const r = 2.2 + Math.random()*2;
+    c.setAttribute("r", r);
+    c.setAttribute("fill","#fbfaf5"); c.setAttribute("stroke","#5e7f88"); c.setAttribute("stroke-width","1");
+    $("bubbles").appendChild(c);
+    live.push({el:c, x:SRC.x + (Math.random()-.5)*3, y:SRC.y - 2, vy: 18 + Math.random()*10, ph: Math.random()*6, r});
+  }
+
+  let measuring = false, mStart = 0, schedule = [], released = 0, target = 0;
+  let idleNext = 0, last = performance.now();
+
+  function loop(now){
+    const dt = Math.min(0.05, (now - last)/1000); last = now;
+
+    // Blasen bewegen
+    for(let i = live.length-1; i >= 0; i--){
+      const b = live[i];
+      b.y -= b.vy*dt; b.vy += 6*dt; b.ph += dt*5;
+      const x = b.x + Math.sin(b.ph)*1.6;
+      b.el.setAttribute("cx", x.toFixed(1)); b.el.setAttribute("cy", b.y.toFixed(1));
+      if(b.y < SURFACE + b.r){ b.el.remove(); live.splice(i,1); }
+    }
+
+    if(measuring){
+      const el = now - mStart;
+      while(released < schedule.length && el >= schedule[released]){
+        spawn(); released++;
+        if(!$("self").checked) $("count").textContent = released;
+      }
+      const f = Math.min(1, el/DUR);
+      $("prog").style.width = (f*100) + "%";
+      const s = Math.floor(f*60);
+      $("clock").textContent = "0:" + String(s).padStart(2,"0");
+      if(el >= DUR) finish();
+    } else {
+      const r = rate(vals().L, vals().C, vals().T);
+      if(r > 0.4){
+        if(now >= idleNext){
+          spawn();
+          idleNext = now + (DUR/r) * (0.7 + Math.random()*0.6);
+        }
+      } else idleNext = now + 500;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Messung ----------
+  let lastMeasure = null;
+  function setLock(on){
+    ["L","C","T","self"].forEach(id => $(id).disabled = on);
+    $("start").disabled = on; $("stop").hidden = !on;
+    $("start").textContent = on ? "Messung läuft …" : "Messung starten";
+  }
+  $("start").addEventListener("click", () => {
+    const v = vals(); const r = rate(v.L, v.C, v.T);
+    target = Math.max(0, Math.round(r + (Math.random()-.5)*r*0.12));
+    schedule = [];
+    for(let i=0;i<target;i++) schedule.push(((i + 0.5 + (Math.random()-.5)*0.7)/target)*DUR);
+    schedule.sort((a,b)=>a-b);
+    released = 0; measuring = true; mStart = performance.now();
+    lastMeasure = {...v, n: target};
+    $("count").textContent = $("self").checked ? "?" : "0";
+    $("result").className = "result"; $("result").innerHTML = "";
+    setLock(true);
+  });
+  $("stop").addEventListener("click", () => {
+    measuring = false; setLock(false);
+    $("prog").style.width = "0"; $("clock").textContent = "0:00"; $("count").textContent = "0";
+  });
+
+  function finish(){
+    measuring = false; setLock(false);
+    const box = $("result");
+    if($("self").checked){
+      box.innerHTML = 'Wie viele Blasen hast du gezählt?<input type="number" min="0" id="own" inputmode="numeric"><button class="primary" id="addOwn">Eintragen</button>';
+      box.className = "result show";
+      $("own").focus();
+      const add = () => {
+        const n = parseInt($("own").value,10);
+        if(isNaN(n) || n < 0){ $("own").focus(); return; }
+        addRow({...lastMeasure, n});
+        box.innerHTML = `Eingetragen: <b>${n}</b> Blasen. Der Zähler hat <b>${lastMeasure.n}</b> gezählt.`;
+        $("count").textContent = lastMeasure.n;
+      };
+      $("addOwn").addEventListener("click", add);
+      $("own").addEventListener("keydown", e => { if(e.key === "Enter") add(); });
+    } else {
+      box.innerHTML = `Ergebnis: <b>${lastMeasure.n}</b> Blasen in einer Minute. &nbsp;<button class="primary" id="addRow">In Tabelle eintragen</button>`;
+      box.className = "result show";
+      $("addRow").addEventListener("click", () => {
+        addRow(lastMeasure);
+        box.innerHTML = `Eingetragen als Messung Nr. ${rows.length}.`;
+      });
+    }
+  }
+
+  // ---------- Tabelle ----------
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem("fs-rows") || "[]"); $("hypo").value = localStorage.getItem("fs-hypo") || ""; } catch(e){}
+  function save(){ try { localStorage.setItem("fs-rows", JSON.stringify(rows)); localStorage.setItem("fs-hypo", $("hypo").value); } catch(e){} }
+  $("hypo").addEventListener("input", save);
+
+  function addRow(r){ rows.push({L:r.L, C:r.C, T:r.T, n:r.n}); save(); drawTable(); }
+  function drawTable(){
+    const tb = $("tbody"); tb.innerHTML = "";
+    if(!rows.length){
+      tb.innerHTML = '<tr><td class="empty" colspan="5">Noch keine Messung eingetragen.</td></tr>';
+      $("warn").className = "warn"; return;
+    }
+    rows.forEach((r,i) => {
+      const p = rows[i-1];
+      const c = k => p && p[k] !== r[k] ? ' class="chg"' : '';
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${i+1}</td><td${c("L")}>${r.L} %</td><td${c("C")}>${r.C} %</td><td${c("T")}>${r.T} °C</td><td><b>${r.n}</b></td>`;
+      tb.appendChild(tr);
+    });
+    const a = rows[rows.length-1], b = rows[rows.length-2];
+    const changed = b ? ["L","C","T"].filter(k => a[k] !== b[k]).length : 0;
+    $("warn").className = changed > 1 ? "warn show" : "warn";
+  }
+  $("undo").addEventListener("click", () => { rows.pop(); save(); drawTable(); });
+  $("clear").addEventListener("click", function(){
+    if(this.dataset.armed){ rows = []; save(); drawTable(); this.textContent = "Tabelle leeren"; delete this.dataset.armed; return; }
+    this.dataset.armed = "1"; this.textContent = "Wirklich leeren? Nochmals klicken";
+    setTimeout(() => { delete this.dataset.armed; this.textContent = "Tabelle leeren"; }, 3000);
+  });
+  $("copy").addEventListener("click", async function(){
+    const txt = "Nr.\tLicht (%)\tCO2 (%)\tTemperatur (°C)\tBlasen pro Minute\n" +
+      rows.map((r,i) => [i+1, r.L, r.C, r.T, r.n].join("\t")).join("\n");
+    try { await navigator.clipboard.writeText(txt); this.textContent = "Kopiert"; setTimeout(()=>this.textContent="Tabelle kopieren",1800); }
+    catch(e){ const b = $("copybox"); b.value = txt; b.style.display = "block"; b.select(); }
+  });
+
+  render(); drawTable(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

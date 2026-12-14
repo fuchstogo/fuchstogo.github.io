@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Gewichtskraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b2b2b; --muted:#5e5e5e; --line:#bdbdbd; --grey:#e4e4e4; --grey2:#d3d3d3;
+  --red:#d63b33; --red-dark:#a92a24; --blue:#2f6fb0; --ok:#2e8b57; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:36px 28px 20px}
+h1{font:800 46px/1.1 "Bitter",Georgia,serif;margin:0 0 28px;letter-spacing:-.5px}
+h2{font:700 19px/1.3 "Bitter",Georgia,serif;margin:0 0 6px}
+p{margin:0 0 12px}
+b,strong{font-weight:600}
+.grid{display:grid;grid-template-columns:200px 1fr 260px;gap:28px;align-items:start}
+.refs{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.refs div{margin-bottom:4px;padding-left:12px;position:relative}
+.refs div::before{content:"▸";position:absolute;left:0;color:var(--ink)}
+.refs b{color:var(--ink)}
+.intro{grid-column:2/3}
+section{margin:0 0 40px}
+.row{display:grid;grid-template-columns:1fr 260px;gap:28px;align-items:start;margin-bottom:44px}
+.row.left{grid-template-columns:200px 1fr}
+.caption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.caption b{color:var(--ink)}
+/* Aufgabenbox */
+.task{background:var(--grey);padding:14px 16px 16px 16px;position:relative;font-size:15px;line-height:1.45;margin-bottom:22px;border-radius:2px}
+.task::after{content:"";position:absolute;bottom:-14px;right:22px;border-width:14px 0 0 18px;border-style:solid;border-color:var(--grey) transparent transparent transparent}
+.task .nr{color:var(--muted);margin-right:8px;font-weight:500}
+.task .ico{font-size:13px;margin-right:4px}
+/* Gut zu wissen */
+.gzw{font-size:13.5px;line-height:1.45;margin-bottom:22px}
+.gzw h3{font:700 15px "Fira Sans",sans-serif;margin:0 0 4px;display:flex;align-items:flex-end;gap:6px}
+.gzw h3::before{content:"";width:12px;height:16px;border-left:3px solid var(--ink);border-top:3px solid var(--ink)}
+/* Tabelle */
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th{font-weight:600;text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child,th:first-child{border-right:1px solid var(--line)}
+/* Buttons */
+button{font:500 14px "Fira Sans",sans-serif;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:7px 14px;border-radius:3px;transition:.15s}
+button:hover{background:var(--ink);color:#fff}
+button.sel{background:var(--ink);color:#fff}
+button.red{border-color:var(--red);background:var(--red);color:#fff}
+button.red:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.fb{font-size:14px;margin-top:8px;min-height:20px;font-weight:500}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+input[type=number]{font:inherit;width:90px;padding:5px 8px;border:2px solid var(--ink);border-radius:3px}
+input[type=range]{width:100%;accent-color:var(--red)}
+/* Globus */
+.globe-wrap{background:#fff;border:1px solid var(--grey2);padding:10px;display:flex;flex-direction:column;align-items:center}
+#globe{width:100%;max-width:420px;touch-action:none;user-select:none}
+#globe .handle{cursor:grab}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+/* Werbung */
+.ad{background:#cfe9f7;border:3px solid var(--red);width:190px;text-align:center;font-family:"Bitter",serif;position:relative;padding:14px 10px 0}
+.ad .bag{font-size:62px;line-height:1}
+.ad .neu{position:absolute;right:-14px;top:-14px;background:var(--red);color:#fff;border-radius:50%;width:52px;height:52px;display:grid;place-items:center;font:italic 700 15px "Bitter",serif;transform:rotate(-12deg)}
+.ad .strip{background:var(--red);color:#fff;font:italic 600 12px/1.3 "Fira Sans",sans-serif;padding:6px;margin:12px -10px 0}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choices button{text-align:left}
+/* Sortieren */
+.sort{display:grid;gap:8px;margin-top:10px}
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);padding:8px 10px;background:#fff;font-size:14.5px}
+.card .b{display:flex;gap:6px;flex-shrink:0}
+.card button{padding:4px 10px;font-size:13px}
+.card.ok{border-color:var(--ok);background:#eef8f2}
+.card.no{border-color:var(--bad);background:#fbeeee}
+/* Kraftmesser Labor */
+.lab{border:1px solid var(--grey2);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.lab h3{font:600 14px "Fira Sans";margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.opts button{padding:6px 10px;font-size:13.5px}
+#labSvg{width:100%;max-width:360px;display:block;margin:0 auto}
+.result{font:700 30px "Bitter",serif;margin:4px 0}
+.calc{background:var(--grey);padding:10px 12px;font-size:15px;margin-top:8px}
+.warn{color:var(--bad);font-weight:600;font-size:14px;min-height:20px}
+/* Vergleich */
+.compare{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end;border:1px solid var(--grey2);padding:18px 18px 10px}
+.pcol{text-align:center;font-size:13.5px}
+.pcol svg{width:100%;max-width:140px}
+.pcol .n{font:700 18px "Bitter",serif}
+/* Quiz */
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-child{border-top:0}
+.q p{font-weight:500;margin-bottom:8px}
+.q .opts button{font-size:14px}
+.score{font:700 20px "Bitter",serif;margin-top:10px}
+footer{display:flex;justify-content:space-between;font:600 13px "Fira Sans";color:var(--ink);border-top:1px solid var(--grey2);padding-top:10px;margin-top:20px}
+@media (max-width:900px){
+  .grid,.row,.row.left{grid-template-columns:1fr}
+  .lab{grid-template-columns:1fr}
+  .compare{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:36px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Die Gewichtskraft</h1>
+
+<div class="grid">
+  <div class="refs">
+    <div><b>1</b> Richtung der Gewichtskraft</div>
+    <div><b>2</b> Gewicht und Masse</div>
+    <div><b>3</b> Kräfte messen: Kraftmesser-Labor</div>
+    <div><b>4</b> Erde, Mond und Jupiter</div>
+    <div><b>5</b> Teste dich</div>
+  </div>
+  <div class="intro">
+    <p>Auf dieser Seite lernst du, was die Gewichtskraft ist. Du findest heraus, in welche Richtung sie wirkt, wie man sie misst und wie sie mit der Masse zusammenhängt. Alle Bilder kannst du anfassen, verschieben und ausprobieren.</p>
+  </div>
+  <div></div>
+</div>
+
+<!-- 1 ======================================================= -->
+<section id="richtung">
+<div class="row">
+  <div>
+    <h2>Die Anziehungskraft der Erde heisst Gewichtskraft</h2>
+    <p>Lässt du einen Ball los, fällt er nach unten. Zuerst langsam, dann immer schneller. Man sagt: Der Ball wird beschleunigt. Verantwortlich dafür ist die Anziehungskraft der Erde. Man nennt sie <strong>Gewichtskraft</strong>. Sie wirkt immer in Richtung des Mittelpunkts der Erde.</p>
+    <div class="globe-wrap">
+      <svg id="globe" viewBox="0 0 420 420" aria-label="Erde mit verschiebbarem Ball">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d63b33"/></marker>
+          <radialGradient id="sea" cx="40%" cy="35%"><stop offset="0" stop-color="#9fd0ee"/><stop offset="1" stop-color="#4f95c9"/></radialGradient>
+        </defs>
+        <circle cx="210" cy="210" r="130" fill="url(#sea)" stroke="#2b2b2b" stroke-width="1.5"/>
+        <path d="M150 120c20-15 50-10 60 8s-5 30 8 45-25 35-45 25-20-30-35-35-8-30 12-43z M235 220c25-10 55 0 60 25s-20 55-45 50-25-30-30-45 0-25 15-30z M120 230c15 5 20 25 10 40s-25 5-28-10 5-33 18-30z" fill="#9cc47a" stroke="#6f9a52" stroke-width="1"/>
+        <g id="fixedArrows"></g>
+        <circle cx="210" cy="210" r="4" fill="#d63b33"/>
+        <line id="dash" x1="0" y1="0" x2="210" y2="210" stroke="#d63b33" stroke-dasharray="5 5" stroke-width="1.5"/>
+        <line id="fArrow" x1="0" y1="0" x2="0" y2="0" stroke="#d63b33" stroke-width="4" marker-end="url(#arrR)"/>
+        <g id="ball" class="handle">
+          <circle r="13" fill="#f2b632" stroke="#2b2b2b" stroke-width="1.5"/>
+          <path d="M-13 0 Q0 -7 13 0 M-13 0 Q0 7 13 0" fill="none" stroke="#2b2b2b" stroke-width="1"/>
+        </g>
+        <text x="210" y="408" text-anchor="middle" font-size="13" fill="#5e5e5e" font-family="Fira Sans">Ziehe den Ball rund um die Erde</text>
+      </svg>
+      <div class="controls">
+        <button class="red" id="dropBtn">Ball loslassen</button>
+        <button id="resetBtn">Zurück</button>
+        <label style="font-size:14px"><input type="checkbox" id="showAll"> Pfeile an anderen Orten zeigen</label>
+      </div>
+      <div class="fb" id="globeFb"></div>
+    </div>
+    <div class="caption"><b>Bild 1</b> Die Gewichtskraft wirkt immer in Richtung des Mittelpunkts der Erde.</div>
+  </div>
+  <aside>
+    <div class="task"><span class="nr">1</span>Ziehe den Ball an verschiedene Orte: nach Australien, an den Südpol, neben die Erde. Lass ihn jeweils los. Was stellst du fest?</div>
+    <div class="gzw"><h3>Gut zu wissen</h3>«Unten» bedeutet in der Physik immer: in Richtung Erdmittelpunkt. Für Menschen in Australien ist «unten» also eine andere Richtung als für uns in St.Gallen.</div>
+  </aside>
+</div>
+</section>
+
+<!-- 2 ======================================================= -->
+<section id="masse">
+<div class="row">
+  <div>
+    <h2>Gewicht und Masse sind nicht das Gleiche</h2>
+    <p>Im Alltag meint man mit «Gewicht» fast immer eine Angabe in Gramm oder Kilogramm. Gramm und Kilogramm sind aber die Einheiten der <strong>Masse</strong>. Spricht man in der Physik von «Gewicht», ist die Gewichtskraft gemeint. Ihre Masseinheit ist das <strong>Newton (N)</strong>.</p>
+    <table>
+      <tr><th></th><th>Abkürzung</th><th>Einheit</th></tr>
+      <tr><td>Masse</td><td><i>m</i></td><td>Gramm (g), Kilogramm (kg)</td></tr>
+      <tr><td>Gewichtskraft</td><td><i>F</i><sub>G</sub></td><td>Newton (N), Kilonewton (kN)</td></tr>
+    </table>
+
+    <h2 style="margin-top:22px">Masse oder Gewichtskraft?</h2>
+    <p style="font-size:14.5px">Ordne jede Aussage zu.</p>
+    <div class="sort" id="sort"></div>
+    <div class="fb" id="sortFb"></div>
+  </div>
+  <aside>
+    <div class="gzw"><h3>Gut zu wissen</h3>Das Formelzeichen <i>F</i> für die Kraft kommt vom englischen Wort <i>force</i>. Die Einheit Newton ist nach dem englischen Naturforscher Isaac Newton benannt.</div>
+    <div class="ad" aria-label="Werbung Schoggikugeln">
+      <div class="bag">🍬</div>
+      <div style="font-weight:700;margin-top:4px">Schoggikugeln</div>
+      <div class="neu">Neu!</div>
+      <div class="strip">Mehr Gewicht zum gleichen Preis. Statt 900 g jetzt 1 kg.</div>
+    </div>
+    <div class="caption" style="margin-bottom:16px"><b>Bild 2</b> Werbung für Schoggikugeln</div>
+    <div class="task"><span class="nr">2</span>Wie muss die Werbung lauten, damit sie physikalisch richtig ist?
+      <div class="choices" id="adChoices">
+        <button data-ok="0">Mehr Gewicht: Statt 9 N jetzt 10 kg.</button>
+        <button data-ok="1">Mehr Masse zum gleichen Preis. Statt 900 g jetzt 1 kg.</button>
+        <button data-ok="0">Mehr Newton zum gleichen Preis. Statt 900 g jetzt 1 kg.</button>
+      </div>
+      <div class="fb" id="adFb"></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- 3 ======================================================= -->
+<section id="messen">
+<div class="row">
+  <div>
+    <h2>Kräfte messen</h2>
+    <p>Alle Kräfte werden in Newton gemessen. Mit einem <strong>Kraftmesser</strong> kannst du sie messen. Im Innern ist eine Feder. Je grösser die Kraft, desto weiter wird sie auseinandergezogen.</p>
+    <div class="lab">
+      <div>
+        <h3>Gegenstand</h3>
+        <div class="opts" id="objOpts"></div>
+        <label style="font-size:14px">Masse: <b id="mVal"></b></label>
+        <input type="range" id="mSlider" min="10" max="5000" step="10">
+        <h3 style="margin-top:14px">Ort</h3>
+        <div class="opts" id="placeOpts"></div>
+        <h3>Kraftmesser</h3>
+        <div class="opts" id="kmOpts"></div>
+        <div class="warn" id="warn"></div>
+        <div style="font-size:14px;color:var(--muted)">Gemessene Gewichtskraft</div>
+        <div class="result" id="fOut">0 N</div>
+        <div class="calc" id="calc"></div>
+      </div>
+      <div><svg id="labSvg" viewBox="0 0 300 530"></svg></div>
+    </div>
+    <div class="caption"><b>Bild 3</b> Kraftmesser-Labor: Wähle Gegenstand, Ort und Messbereich.</div>
+  </div>
+  <aside>
+    <div class="task"><span class="nr">3</span>Hänge die Schoggipackung (1 kg) an den Kraftmesser bis 1 N. Was passiert? Welcher Kraftmesser ist der richtige?</div>
+    <div class="task"><span class="nr">4</span>Stelle auf der Erde verschiedene Massen ein. Finde heraus, wie Masse und Gewichtskraft zusammenhängen.</div>
+    <div class="gzw"><h3>Gut zu wissen</h3>Um die Gewichtskraft <i>F</i><sub>G</sub> eines Gegenstands auf der Erde zu berechnen, multiplizierst du die Masse <i>m</i> mit der Erdbeschleunigung <i>g</i>:<br><b><i>F</i><sub>G</sub> = <i>m</i> · <i>g</i></b><br>Die Erdbeschleunigung <i>g</i> ist etwa 10 N/kg.</div>
+  </aside>
+</div>
+</section>
+
+<!-- 4 ======================================================= -->
+<section id="planeten">
+<div class="row">
+  <div>
+    <h2>Die Gewichtskraft ist nicht überall gleich</h2>
+    <p>Die Masse eines Gegenstands ist überall gleich, egal wo er sich befindet. Die Gewichtskraft hingegen hängt von der Anziehungskraft ab. Eine Schoggipackung mit 1 kg hat auf der Erde eine Gewichtskraft von etwa 10 N. Auf dem Mond ist die Anziehungskraft nur etwa ein Sechstel so gross. Auf dem Jupiter ist sie viel grösser als auf der Erde. Je grösser die Masse eines Himmelskörpers ist, desto grösser ist seine Anziehungskraft.</p>
+    <div class="compare" id="compare"></div>
+    <div class="caption"><b>Bild 4</b> Die gleiche Schoggipackung (1 kg) auf verschiedenen Himmelskörpern.</div>
+  </div>
+  <aside>
+    <div class="task"><span class="nr">5</span>Betrachte Bild 4. Wievielmal grösser ist die Anziehungskraft auf dem Jupiter als auf der Erde?
+      <div class="controls"><input type="number" id="jupIn" step="0.1" placeholder="…"> <span>mal</span> <button id="jupBtn">Prüfen</button></div>
+      <div class="fb" id="jupFb"></div>
+    </div>
+    <div class="task"><span class="nr">6</span>Welcher der vier Himmelskörper hat die grösste Masse?
+      <div class="opts" id="massOpts" style="margin-top:8px"></div>
+      <div class="fb" id="massFb"></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- 5 ======================================================= -->
+<section id="quiz">
+<div class="row">
+  <div>
+    <h2>Teste dich</h2>
+    <div id="quizBox"></div>
+    <div class="score" id="score"></div>
+  </div>
+  <aside>
+    <div class="gzw"><h3>Gut zu wissen</h3>Merke dir den Unterschied mit dem Astronauten: Seine Masse bleibt auf der Reise gleich. Seine Gewichtskraft ändert sich mit jedem Himmelskörper.</div>
+    <button id="quizReset">Quiz neu starten</button>
+  </aside>
+</div>
+</section>
+
+<footer><span>Natur und Technik · Kräfte</span><span>OSC St.Gallen</span></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmt=(x,d=1)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('de-CH',{maximumFractionDigits:d})};
+
+/* ---------- 1 Globus ---------- */
+(()=>{
+  const svg=$('#globe'),ball=$('#ball'),C=210,R=130,BR=13;
+  let ang=-Math.PI/2, dist=185, anim=null, dropped=false;
+  const visited=new Set();
+  function draw(){
+    const x=C+dist*Math.cos(ang), y=C+dist*Math.sin(ang);
+    ball.setAttribute('transform',`translate(${x},${y})`);
+    $('#dash').setAttribute('x1',x);$('#dash').setAttribute('y1',y);
+    const len=Math.min(48,dist-R-BR);
+    const a=$('#fArrow');
+    if(len>8){
+      a.style.display='';
+      a.setAttribute('x1',x-Math.cos(ang)*(BR+2));a.setAttribute('y1',y-Math.sin(ang)*(BR+2));
+      a.setAttribute('x2',x-Math.cos(ang)*(BR+2+len));a.setAttribute('y2',y-Math.sin(ang)*(BR+2+len));
+    } else a.style.display='none';
+  }
+  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+  let drag=false;
+  ball.addEventListener('pointerdown',e=>{drag=true;cancelAnimationFrame(anim);ball.setPointerCapture(e.pointerId)});
+  ball.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);ang=Math.atan2(p.y-C,p.x-C);dist=Math.max(R+BR+20,Math.min(200,Math.hypot(p.x-C,p.y-C)));dropped=false;draw()});
+  ball.addEventListener('pointerup',()=>drag=false);
+  $('#dropBtn').onclick=()=>{
+    if(dist<=R+BR+1)return;
+    cancelAnimationFrame(anim);let v=0;
+    const step=()=>{v+=0.35;dist=Math.max(R+BR,dist-v);draw();
+      if(dist>R+BR)anim=requestAnimationFrame(step);
+      else{
+        const deg=(ang*180/Math.PI+360)%360;
+        const where=deg>225&&deg<315?'oben (Nordpol)':deg>45&&deg<135?'unten (Südpol)':deg<=45||deg>=315?'rechts':'links';
+        visited.add(where);
+        $('#globeFb').className='fb ok';
+        $('#globeFb').textContent=visited.size<3
+          ?`Der Ball ist ${where} auf die Erde gefallen, genau Richtung Erdmittelpunkt. Probiere noch einen anderen Ort aus.`
+          :'Egal wo: Der Ball fällt immer senkrecht zur Erdoberfläche, Richtung Erdmittelpunkt.';
+      }};
+    step();
+  };
+  $('#resetBtn').onclick=()=>{cancelAnimationFrame(anim);dist=185;draw();$('#globeFb').textContent=''};
+  $('#showAll').onchange=e=>{
+    const g=$('#fixedArrows');g.innerHTML='';
+    if(!e.target.checked)return;
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;
+      const x1=C+(R+30)*Math.cos(a),y1=C+(R+30)*Math.sin(a),x2=C+(R+4)*Math.cos(a),y2=C+(R+4)*Math.sin(a);
+      g.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2f6fb0" stroke-width="3" marker-end="url(#arr)"/><line x1="${x2}" y1="${y2}" x2="${C}" y2="${C}" stroke="#2f6fb0" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`)}
+  };
+  draw();
+})();
+
+/* ---------- 2 Werbung + Sortieren ---------- */
+document.querySelectorAll('#adChoices button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#adChoices button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  const ok=b.dataset.ok==='1',fb=$('#adFb');fb.className='fb '+(ok?'ok':'no');
+  fb.textContent=ok?'Richtig! Gramm und Kilogramm sind Einheiten der Masse.':'Noch nicht. Welche Grösse wird in Gramm und Kilogramm angegeben?';
+});
+const items=[
+  ['wird in Kilogramm angegeben','M'],['wird in Newton angegeben','G'],
+  ['ist auf dem Mond kleiner als auf der Erde','G'],['ist überall im Weltall gleich gross','M'],
+  ['wird mit dem Kraftmesser gemessen','G'],['hat das Formelzeichen m','M'],
+  ['hängt von der Anziehungskraft des Himmelskörpers ab','G'],['steht auf der Schoggipackung: «1 kg»','M']
+].sort(()=>Math.random()-.5);
+const sortEl=$('#sort');let solved=0;
+items.forEach(([t,a])=>{
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<span>${t}</span><span class="b"><button data-v="M">Masse</button><button data-v="G">Gewichtskraft</button></span>`;
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(c.classList.contains('ok'))return;
+    c.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+    if(b.dataset.v===a){c.className='card ok';solved++}else c.className='card no';
+    const fb=$('#sortFb');
+    if(solved===items.length){fb.className='fb ok';fb.textContent='Alles richtig zugeordnet!'}
+    else{fb.className='fb';fb.textContent=`${solved} von ${items.length} richtig`}
+  });
+  sortEl.appendChild(c);
+});
+
+/* ---------- 3 Kraftmesser-Labor ---------- */
+const places=[
+  {k:'erde',n:'Erde',g:10,c1:'#4f95c9',c2:'#9cc47a'},
+  {k:'mond',n:'Mond',g:1.6,c1:'#d9d6c8',c2:'#b8b4a3'},
+  {k:'mars',n:'Mars',g:3.7,c1:'#c8643b',c2:'#a14a28'},
+  {k:'jupiter',n:'Jupiter',g:25,c1:'#e7c9a3',c2:'#b9774a'}
+];
+const objects=[
+  {n:'Apfel',m:100,e:'🍎'},{n:'Schoggipackung',m:1000,e:'🍬'},
+  {n:'Schultasche',m:4000,e:'🎒'},{n:'Eigene Masse',m:null,e:'⚖️'}
+];
+const meters=[1,10,50,100];
+let st={m:1000,o:1,p:0,km:2};
+function btns(el,arr,label,key,cb){
+  el.innerHTML='';arr.forEach((x,i)=>{const b=document.createElement('button');b.textContent=label(x);
+    b.onclick=()=>{st[key]=i;cb&&cb(x);render()};el.appendChild(b)});
+}
+btns($('#objOpts'),objects,o=>o.e+' '+o.n,'o',o=>{if(o.m)st.m=o.m;$('#mSlider').value=st.m});
+btns($('#placeOpts'),places,p=>p.n,'p');
+btns($('#kmOpts'),meters,m=>'bis '+m+' N','km');
+$('#mSlider').value=st.m;
+$('#mSlider').oninput=e=>{st.m=+e.target.value;st.o=3;render()};
+
+function render(){
+  [['#objOpts','o'],['#placeOpts','p'],['#kmOpts','km']].forEach(([s,k])=>
+    document.querySelectorAll(s+' button').forEach((b,i)=>b.classList.toggle('sel',i===st[k])));
+  const P=places[st.p],kg=st.m/1000,F=kg*P.g,max=meters[st.km],over=F>max;
+  $('#mVal').textContent=st.m>=1000?fmt(kg,2)+' kg':st.m+' g';
+  $('#fOut').textContent=over?`über ${max} N`:fmt(F,F<1?2:1)+' N';
+  $('#warn').textContent=over?'Achtung: Der Kraftmesser ist überlastet! Wähle einen grösseren Messbereich.':
+    (F<max*0.08?'Tipp: Die Feder bewegt sich kaum. Ein kleinerer Messbereich misst genauer.':'');
+  $('#calc').innerHTML=`<i>F</i><sub>G</sub> = <i>m</i> · <i>g</i> = ${fmt(kg,2)} kg · ${fmt(P.g)} N/kg = <b>${fmt(F,2)} N</b>`;
+  drawLab(P,F,max,over);
+}
+function drawLab(P,F,max,over){
+  const s=$('#labSvg'),top=30,H=190,cx=150,sTop=top+18,sLen=150;
+  const frac=Math.min(F/max,1.08),ext=frac*sLen;
+  let ticks='';
+  for(let i=0;i<=10;i++){const y=sTop+i*sLen/10;
+    ticks+=`<line x1="${cx-7}" x2="${cx+(i%5?0:7)}" y1="${y}" y2="${y}" stroke="#2b2b2b" stroke-width="${i%5?1:1.6}"/>`;
+    if(i%5===0)ticks+=`<text x="${cx+10}" y="${y+4}" font-size="11" font-family="Fira Sans" fill="#2b2b2b">${fmt(max*i/10,1)}</text>`}
+  let planet=`<ellipse cx="${cx}" cy="640" rx="240" ry="165" fill="${P.c1}" stroke="#2b2b2b"/>`;
+  if(P.k==='jupiter')planet+=`<path d="M-90 502 Q150 482 390 502 L390 516 Q150 496 -90 516z" fill="${P.c2}" opacity=".7"/>`;
+  else if(P.k==='erde')planet+=`<ellipse cx="95" cy="502" rx="55" ry="14" fill="${P.c2}"/><ellipse cx="230" cy="515" rx="40" ry="16" fill="${P.c2}"/>`;
+  else planet+=`<circle cx="70" cy="510" r="12" fill="${P.c2}"/><circle cx="220" cy="520" r="6" fill="${P.c2}"/><circle cx="160" cy="498" r="7" fill="${P.c2}"/>`;
+  const hookY=top+H+ext;
+  const sway=over?`<animateTransform attributeName="transform" type="rotate" values="-2 ${cx} 10;2 ${cx} 10;-2 ${cx} 10" dur=".4s" repeatCount="indefinite"/>`:'';
+  const mY=sTop+Math.min(ext,sLen+6);
+  s.innerHTML=`${planet}
+  <text x="${cx}" y="522" text-anchor="middle" font-size="15" font-weight="700" font-family="Bitter" fill="#2b2b2b">${P.n}</text>
+  <g>${sway}
+  <path d="M${cx} 12 v${top-12}" stroke="#555" stroke-width="3"/>
+  <path d="M${cx-10} 6 a10 10 0 1 1 10 6" stroke="#555" stroke-width="3" fill="none"/>
+  <rect x="${cx-7}" y="${top+H-4}" width="14" height="${ext+4}" fill="#fff" stroke="#2b2b2b"/>
+  <rect x="${cx-18}" y="${top}" width="36" height="${H}" rx="5" fill="${over?'#a92a24':'#d63b33'}" stroke="#2b2b2b" stroke-width="1.5"/>
+  <rect x="${cx-10}" y="${sTop-6}" width="40" height="${sLen+12}" fill="#fff" stroke="#2b2b2b" stroke-width=".8"/>
+  ${ticks}
+  <rect x="${cx-10}" y="${sTop-6}" width="5" height="${Math.max(0,mY-sTop+6)}" fill="#f2b632"/>
+  <line x1="${cx-14}" x2="${cx+32}" y1="${mY}" y2="${mY}" stroke="#2f6fb0" stroke-width="3"/>
+  <text x="${cx}" y="${top+H-6}" text-anchor="middle" font-size="10" fill="#fff" font-family="Fira Sans" font-weight="600">${max} N</text>
+  <path d="M${cx} ${hookY} v12 a9 9 0 1 1 -9 9" stroke="#555" stroke-width="3" fill="none"/>
+  <text x="${cx}" y="${hookY+76}" text-anchor="middle" font-size="56">${objects[st.o].e}</text>
+  </g>
+  <text x="${cx-40}" y="${mY+4}" text-anchor="end" font-size="13" font-family="Fira Sans" fill="#2f6fb0" font-weight="600">Anzeige</text>`;
+}
+render();
+
+/* ---------- 4 Vergleich ---------- */
+(()=>{
+  const el=$('#compare');
+  places.forEach(P=>{
+    const h=Math.max(6,P.g*4.6);
+    el.insertAdjacentHTML('beforeend',`<div class="pcol">
+      <svg viewBox="0 0 120 230"><circle cx="60" cy="${230+(P.k==='jupiter'?95:P.k==='erde'?75:P.k==='mars'?65:55)-28}" r="${P.k==='jupiter'?95:P.k==='erde'?75:P.k==='mars'?65:55}" fill="${P.c1}" stroke="#2b2b2b"/>
+      <rect x="52" y="6" width="16" height="50" rx="3" fill="#d63b33" stroke="#2b2b2b"/>
+      <rect x="55" y="56" width="10" height="${h}" fill="#fff" stroke="#2b2b2b"/>
+      <path d="M60 ${56+h} v6" stroke="#555" stroke-width="2"/>
+      <text x="60" y="${56+h+34}" text-anchor="middle" font-size="28">🍬</text></svg>
+      <div><b>${P.n}</b></div><div class="n">${fmt(P.g)} N</div><div style="color:var(--muted)">Masse: 1 kg</div></div>`);
+  });
+  $('#jupBtn').onclick=()=>{const v=parseFloat(($('#jupIn').value||'').replace(',','.')),fb=$('#jupFb');
+    if(Math.abs(v-2.5)<0.06){fb.className='fb ok';fb.textContent='Richtig! 25 N : 10 N = 2,5. Die Anziehungskraft ist 2,5-mal grösser.'}
+    else{fb.className='fb no';fb.textContent='Noch nicht. Teile die Gewichtskraft auf dem Jupiter durch die auf der Erde.'}};
+  const mo=$('#massOpts');
+  places.forEach(P=>{const b=document.createElement('button');b.textContent=P.n;b.onclick=()=>{
+    mo.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+    const fb=$('#massFb');
+    if(P.k==='jupiter'){fb.className='fb ok';fb.textContent='Richtig! Der Jupiter hat die grösste Anziehungskraft, also auch die grösste Masse.'}
+    else{fb.className='fb no';fb.textContent='Lies noch einmal: Je grösser die Masse, desto grösser die Anziehungskraft.'}};mo.appendChild(b)});
+})();
+
+/* ---------- 5 Quiz ---------- */
+const quiz=[
+  ['In welche Richtung wirkt die Gewichtskraft?',['Immer nach Norden','Zum Erdmittelpunkt','Weg von der Erde'],1],
+  ['Eine Astronautin hat auf der Erde eine Masse von 60 kg. Wie gross ist ihre Masse auf dem Mond?',['60 kg','10 kg','96 N'],0],
+  ['Wie gross ist die Gewichtskraft von 5 kg auf der Erde?',['5 N','50 N','500 N'],1],
+  ['Womit misst man Kräfte?',['Mit einer Küchenwaage','Mit einem Kraftmesser','Mit einem Thermometer'],1],
+  ['Warum ist die Gewichtskraft auf dem Mond kleiner?',['Weil es dort keine Luft hat','Weil der Gegenstand dort weniger Masse hat','Weil der Mond eine kleinere Masse hat als die Erde'],2],
+  ['Welche Angabe ist eine Gewichtskraft?',['2 kg','20 N','200 g'],1]
+];
+function buildQuiz(){
+  const box=$('#quizBox');box.innerHTML='';let done=0,right=0;$('#score').textContent='';
+  quiz.forEach(([q,opts,ok],qi)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<p>${qi+1}. ${q}</p><div class="opts"></div><div class="fb"></div>`;
+    opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
+      if(d.dataset.done)return;d.dataset.done=1;done++;b.classList.add('sel');
+      const fb=d.querySelector('.fb');
+      if(i===ok){right++;fb.className='fb ok';fb.textContent='Richtig!'}
+      else{fb.className='fb no';fb.textContent='Leider falsch. Richtig ist: '+opts[ok]}
+      if(done===quiz.length)$('#score').textContent=`Du hast ${right} von ${quiz.length} Fragen richtig beantwortet.`;
+    };d.querySelector('.opts').appendChild(b)});
+    box.appendChild(d);
+  });
+}
+$('#quizReset').onclick=buildQuiz;buildQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppengenerator</title>
+<style>
+  :root{
+    --bg:#000; --card:#141414; --ink:#f5f5f5; --muted:#a3a3a3; --line:#333;
+    --blue:#ff7a00; --blue-soft:rgba(255,122,0,.16); --gold:#ff7a00; --gold-soft:rgba(255,122,0,.18);
+    --grey-soft:#222; --radius:14px; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--blue);color:#000;padding:18px 24px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  main{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:360px 1fr;gap:20px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  h2{font-size:1.05rem;margin:0 0 10px}
+  label{font-weight:600;font-size:.9rem;display:block;margin:14px 0 6px}
+  textarea{width:100%;min-height:170px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+  select,input[type=number]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .hint{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--blue-soft);color:var(--blue);font-weight:600}
+  button:hover{filter:brightness(.96)}
+  button.primary{background:var(--blue);color:#000;width:100%;padding:13px;font-size:1.05rem;margin-top:16px}
+  button.small{padding:6px 10px;font-size:.85rem}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.88rem;cursor:pointer;user-select:none}
+  .chip.chef{background:var(--gold-soft);border-color:var(--gold);font-weight:600}
+  .chip.away{background:var(--grey-soft);color:#666;text-decoration:line-through}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:8px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-weight:500;margin-top:16px}
+  .check input{margin-top:3px;accent-color:var(--blue);width:18px;height:18px}
+  .hint a{color:var(--blue)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field label{margin:0 0 6px;font-size:.85rem}
+  .field input{width:100%;font-size:1.1rem}
+  .field.on input{border:2px solid var(--blue);background:var(--blue-soft)}
+  .field:not(.on) input{color:var(--muted)}
+  .tag{font-size:.7rem;font-weight:700;text-transform:none;background:var(--gold);color:#000;border-radius:6px;padding:2px 6px;margin-left:auto}
+  .chip .tag{margin-left:6px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .stats{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+  .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .group{background:var(--card);border:3px solid var(--c);border-radius:var(--radius);overflow:hidden;animation:pop .35s ease both}
+  .group .body{padding:10px 12px;min-height:80px}
+  .member.anim{animation:drop .4s ease both}
+  @keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
+  .startwrap{display:flex;justify-content:center;margin:4px 0 18px}
+  .start{width:120px;height:120px;border-radius:50%;background:var(--blue);color:#000;font-size:1.4rem;font-weight:800;letter-spacing:.05em;border:6px solid #000;box-shadow:0 0 0 3px var(--blue),0 4px 22px rgba(255,122,0,.45)}
+  .start:disabled{opacity:.6;cursor:wait}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .group h3{margin:0;padding:10px 12px;font-size:1rem;background:var(--c);color:var(--t);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .group h3 .tname{outline:none;border-radius:6px;padding:1px 4px;cursor:text}
+  .group h3 .tname:focus{background:rgba(255,255,255,.3)}
+  .group h3 span.cnt{font-weight:400;font-size:.85rem;opacity:.85;white-space:nowrap}
+  .member{padding:7px 10px;border-radius:8px;margin:4px 0;cursor:pointer;display:flex;gap:8px;align-items:center;border:1px solid transparent}
+  .member:hover{background:var(--blue-soft)}
+  .member.chef{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
+  .member .crown{width:1.2em;text-align:center}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px;border:2px dashed var(--line);border-radius:var(--radius)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--blue);color:#000;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  /* Präsentationsmodus */
+  body.present header, body.present .setup, body.present .toolbar .hide-present, body.present .stats{display:none}
+  body.present main{grid-template-columns:1fr;max-width:none}
+  body.present .groups{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+  body.present .group h3{font-size:1.5rem}
+  body.present .start{display:none}
+  body.present .member{font-size:1.35rem;padding:9px 12px}
+
+  @media print{
+    header,.setup,.toolbar,.stats,.toast{display:none!important}
+    :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#555;--line:#ccc}
+    body{background:#fff}
+    main{display:block;padding:0}
+    .panel{border:0;padding:0}
+    .groups{grid-template-columns:repeat(3,1fr)}
+    .group{break-inside:avoid;animation:none}
+    .member.chef{background:none;border:0}
+    .startwrap{display:none}
+    .group h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gruppengenerator</h1>
+  <p>Namen eingeben, Leiter:innen festlegen, Gruppen bilden.</p>
+</header>
+
+<main>
+  <section class="panel setup">
+    <h2>1. Klasse</h2>
+    <textarea id="names" placeholder="Ein Name pro Zeile&#10;Anna&#10;Ben&#10;Cem&#10;…"></textarea>
+    <p class="hint">Die Liste bleibt in diesem Browser gespeichert.</p>
+
+    <label>Namen antippen zum Markieren</label>
+    <div class="chips" id="chips"></div>
+    <div class="legend">
+      <span>1× = Leiter:in</span>
+      <span>2× = abwesend</span>
+      <span>3× = normal</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="small" id="resetMarks">Markierungen löschen</button>
+    </div>
+
+    <h2 style="margin-top:22px">2. Einteilung</h2>
+    <div class="split">
+      <div class="field" id="fG"><label for="numG">Anzahl Gruppen</label><input type="number" id="numG" min="1" value="4"></div>
+      <div class="field" id="fS"><label for="numS">Personen pro Gruppe</label><input type="number" id="numS" min="1" value="3"></div>
+    </div>
+    <p class="hint">Eines von beiden setzen, das andere passt sich an.</p>
+
+    <label for="chefMode">Leiter:in</label>
+    <select id="chefMode" style="width:100%">
+      <option value="none">Keine Leiter:in</option>
+      <option value="random">Zufällig auslosen</option>
+      <option value="marked" selected>Aus markierten Kandidat:innen</option>
+    </select>
+    <p class="hint" id="chefHint"></p>
+
+    <label class="check"><input type="checkbox" id="avoid" checked> Gleiche Paarungen aus den letzten 3 Runden vermeiden</label>
+    <p class="hint">Wer schon zusammen war oder schon Leiter:in war, kommt seltener wieder dran. <a href="#" id="clearHist">Verlauf löschen</a></p>
+    <button class="primary" id="go">Gruppen bilden</button>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <button class="hide-present" id="reshuffle">Neu mischen</button>
+      <button class="hide-present" id="rerollChef">Leiter:innen neu auslosen</button>
+      <button class="hide-present" id="copy">Kopieren</button>
+      <button class="hide-present" id="print">Drucken</button>
+      <button id="present">Präsentieren</button>
+    </div>
+    <div class="startwrap"><button class="start" id="start">START</button></div>
+    <div class="stats" id="stats">Tipp: In den fertigen Gruppen einen Namen antippen, um die Person zur Leiter:in zu machen.</div>
+    <div id="result"><div class="empty">Hier erscheinen die Gruppen.</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+let marks = store.get('gg_marks') || {};   // name -> 'chef' | 'away'
+let mode = store.get('gg_mode') || 'groups';
+let groups = [];
+let teamNames = store.get('gg_teamNames') || {};
+const COLORS=[['#ff7a00','#000'],['#ffa53d','#000'],['#c95a00','#000'],['#ffc078','#000'],['#e86a00','#000'],['#ffb35c','#000'],['#a84a00','#fff'],['#ff9124','#000']];
+let animate=false;                           // [{members:[...], chef:name|null}]
+
+$('names').value = store.get('gg_names') || '';
+$('numG').value = store.get('gg_numG') || 4;
+$('numS').value = store.get('gg_numS') || 3;
+$('chefMode').value = store.get('gg_chefMode') || 'marked';
+
+function names(){
+  // doppelte Vornamen nicht verschlucken, sondern nummerieren (Luca, Luca 2)
+  const count = {};
+  return $('names').value.split('\n').map(s => s.trim()).filter(Boolean).map(n => {
+    count[n] = (count[n] || 0) + 1;
+    return count[n] > 1 ? `${n} ${count[n]}` : n;
+  });
+}
+function save(){
+  store.set('gg_names', $('names').value);
+  store.set('gg_marks', marks);
+  store.set('gg_mode', mode);
+  store.set('gg_numG', $('numG').value);
+  store.set('gg_numS', $('numS').value);
+  store.set('gg_chefMode', $('chefMode').value);
+}
+// Kryptografischer Zufall, ohne Modulo-Verzerrung
+const POOL = new Uint32Array(4096); let poolPos = POOL.length, hasCrypto = true;
+function rand32(){
+  if(poolPos >= POOL.length){
+    try{ crypto.getRandomValues(POOL); }catch(e){ hasCrypto = false; }
+    poolPos = 0;
+  }
+  return hasCrypto ? POOL[poolPos++] : (poolPos++, Math.floor(Math.random() * 4294967296));
+}
+function rnd(n){
+  const lim = Math.floor(4294967296 / n) * n;
+  let x; do { x = rand32(); } while(x >= lim);
+  return x % n;
+}
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+const pairKey = (a,b) => a < b ? a + '\u0001' + b : b + '\u0001' + a;
+let history = store.get('gg_history') || [];   // [{pairs:[...], leaders:[...]}], neueste zuerst
+const HIST = 3, WEIGHT = [3,2,1], TRIES = 3000;
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2000);
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderChips(){
+  const list = names();
+  // verwaiste Markierungen entfernen
+  Object.keys(marks).forEach(n => { if(!list.includes(n)) delete marks[n]; });
+  $('chips').innerHTML = list.length
+    ? list.map(n => `<span class="chip ${marks[n]||''}" data-n="${esc(n)}">${esc(n)}${marks[n]==='chef'?'<span class="tag">Leiter:in</span>':''}</span>`).join('')
+    : '<span class="hint">Noch keine Namen.</span>';
+  updateHint();
+}
+function updateHint(){
+  const list = names();
+  const present = list.filter(n => marks[n] !== 'away');
+  const chefs = present.filter(n => marks[n] === 'chef');
+  const g = groupCount(present.length);
+  let h = `${present.length} anwesend, ${g} Gruppe${g===1?'':'n'}.`;
+  if($('chefMode').value === 'marked'){
+    h += ` ${chefs.length} Kandidat${chefs.length===1?':in':':innen'} markiert.`;
+    if(chefs.length && chefs.length < g) h += ' Fehlende Leiter:innen werden zufällig ausgelost.';
+    if(chefs.length > g) h += ' Überzählige Kandidat:innen werden normale Mitglieder.';
+    if(!chefs.length) h += ' Ohne Markierung wird zufällig ausgelost.';
+  }
+  $('chefHint').textContent = h;
+  $('fG').classList.toggle('on', mode === 'groups');
+  $('fS').classList.toggle('on', mode === 'size');
+  if(present.length){
+    if(mode === 'groups') $('numS').value = Math.ceil(present.length / g);
+    else $('numG').value = g;
+  }
+}
+function groupCount(n){
+  const v = Math.max(1, parseInt($(mode === 'groups' ? 'numG' : 'numS').value) || 1);
+  if(!n) return 0;
+  return mode === 'groups' ? Math.min(v, n) : Math.max(1, Math.ceil(n / v));
+}
+
+// Eine rein zufällige, gleichmässige Einteilung
+function makeGroups(present, g, chefMode){
+  const gs = Array.from({length:g}, () => ({members:[], chef:null}));
+  let rest = shuffle(present);
+  if(chefMode === 'marked'){
+    const cands = shuffle(rest.filter(n => marks[n] === 'chef')).slice(0, g);
+    cands.forEach((c,i) => { gs[i].members.push(c); gs[i].chef = c; });
+    rest = rest.filter(n => !cands.includes(n));
+  }
+  // Grössen fix verteilen: die Reste-Plätze gehen an zufällige Gruppen
+  const free = gs.map(x => x.members.length);
+  const total = present.length, base = Math.floor(total / g);
+  let extra = total - base * g;
+  const target = gs.map(() => base);
+  shuffle([...gs.keys()]).forEach(i => { if(extra > 0){ target[i]++; extra--; } });
+  // Gruppen mit gesetzter Leiter:in brauchen einen Platz weniger, Ausgleich falls nötig
+  let k = 0;
+  rest.forEach(n => {
+    while(gs[k].members.length >= target[k]) k = (k + 1) % g;
+    gs[k].members.push(n); k = (k + 1) % g;
+  });
+  gs.forEach(x => x.members = shuffle(x.members));
+  if(chefMode !== 'none') gs.forEach(x => { if(!x.chef) x.chef = x.members[rnd(x.members.length)]; });
+  return shuffle(gs);
+}
+// Wie stark wiederholt eine Einteilung die letzten Runden?
+const histMaps = () => history.map(h => ({p:new Set(h.pairs), l:new Set(h.leaders)}));
+function score(gs, maps = histMaps()){
+  let s = 0, pairs = 0;
+  gs.forEach(x => {
+    for(let a=0;a<x.members.length;a++) for(let b=a+1;b<x.members.length;b++){
+      const key = pairKey(x.members[a], x.members[b]);
+      maps.forEach((m,r) => { if(m.p.has(key)){ s += WEIGHT[r] * 10; if(r===0) pairs++; } });
+    }
+    if(x.chef) maps.forEach((m,r) => { if(m.l.has(x.chef)) s += WEIGHT[r] * 6; });
+  });
+  return {s, pairs};
+}
+function remember(gs){
+  const pairs = [];
+  gs.forEach(x => { for(let a=0;a<x.members.length;a++) for(let b=a+1;b<x.members.length;b++) pairs.push(pairKey(x.members[a], x.members[b])); });
+  history.unshift({pairs, leaders: gs.map(x => x.chef).filter(Boolean)});
+  history = history.slice(0, HIST);
+  store.set('gg_history', history);
+}
+function build(){
+  const present = names().filter(n => marks[n] !== 'away');
+  if(present.length < 2){ toast('Bitte mindestens 2 Namen eingeben.'); return; }
+  const g = groupCount(present.length);
+  const chefMode = $('chefMode').value;
+  const avoid = $('avoid').checked && history.length;
+  const maps = avoid ? histMaps() : null;
+  let best = makeGroups(present, g, chefMode), bestScore = avoid ? score(best, maps) : {s:0,pairs:0};
+  if(avoid){
+    for(let t=1; t<TRIES && bestScore.s>0; t++){
+      const c = makeGroups(present, g, chefMode), sc = score(c, maps);
+      if(sc.s < bestScore.s){ best = c; bestScore = sc; }
+    }
+  }
+  groups = best;
+  lastRepeats = avoid ? bestScore.pairs : null;
+  remember(groups);
+  animate = true; render(); animate = false;
+}
+let lastRepeats = null;
+
+function render(){
+  if(!groups.length){ $('result').innerHTML = '<div class="empty">Hier erscheinen die Gruppen.</div>'; return; }
+  $('result').innerHTML = '<div class="groups">' + groups.map((g,i) => {
+    const sorted = g.chef ? [g.chef, ...g.members.filter(m => m !== g.chef)] : g.members;
+    const [c,t] = COLORS[i % COLORS.length];
+    return `<div class="group" style="--c:${c};--t:${t}">
+      <h3><span class="tname" contenteditable="true" spellcheck="false" data-i="${i}" title="Antippen zum Umbenennen">${esc(teamNames[i] || 'Team '+(i+1))}</span><span class="cnt">${g.members.length} Pers.</span></h3>
+      <div class="body">${sorted.map((m,j) => `<div class="member ${m===g.chef?'chef':''} ${animate?'anim':''}" style="${animate?`animation-delay:${(j*groups.length+i)*90}ms`:''}" data-g="${i}" data-n="${esc(m)}" title="Antippen: zur Leiter:in machen">
+        ${esc(m)}${m===g.chef?'<span class="tag">Leiter:in</span>':''}</div>`).join('')}</div>
+    </div>`;
+  }).join('') + '</div>';
+  const total = groups.reduce((s,g) => s + g.members.length, 0);
+  const rep = lastRepeats === null ? '' : lastRepeats === 0 ? ' Keine Paarung aus der letzten Runde wiederholt.' : ` ${lastRepeats} Paarung${lastRepeats===1?'':'en'} aus der letzten Runde liessen sich nicht vermeiden.`;
+  $('stats').textContent = `${total} Personen in ${groups.length} Gruppen.${rep} Namen antippen, um die Leiter:in zu wechseln.`;
+}
+
+// Events
+$('names').addEventListener('input', () => { renderChips(); save(); });
+$('numG').addEventListener('input', () => { mode = 'groups'; updateHint(); save(); });
+$('numS').addEventListener('input', () => { mode = 'size'; updateHint(); save(); });
+$('chefMode').addEventListener('change', () => { updateHint(); save(); });
+
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  const n = c.dataset.n;
+  marks[n] = !marks[n] ? 'chef' : marks[n] === 'chef' ? 'away' : undefined;
+  if(!marks[n]) delete marks[n];
+  renderChips(); save();
+});
+$('resetMarks').onclick = () => { marks = {}; renderChips(); save(); };
+
+$('go').onclick = build;
+$('avoid').checked = store.get('gg_avoid') !== false;
+$('avoid').addEventListener('change', () => store.set('gg_avoid', $('avoid').checked));
+$('clearHist').onclick = e => { e.preventDefault(); history = []; store.set('gg_history', history); toast('Verlauf gelöscht.'); };
+$('start').onclick = () => {
+  build();
+  const n = groups.reduce((s,g)=>s+g.members.length,0);
+  $('start').disabled = true; setTimeout(()=>$('start').disabled=false, Math.min(n*90+400, 4000));
+};
+$('result').addEventListener('input', e => {
+  const t = e.target.closest('.tname'); if(!t) return;
+  teamNames[t.dataset.i] = t.textContent.trim(); store.set('gg_teamNames', teamNames);
+});
+$('result').addEventListener('keydown', e => { if(e.target.closest('.tname') && e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+$('reshuffle').onclick = () => groups.length ? build() : toast('Zuerst Gruppen bilden.');
+$('rerollChef').onclick = () => {
+  if(!groups.length) return toast('Zuerst Gruppen bilden.');
+  groups.forEach(g => {
+    const others = g.members.filter(m => m !== g.chef);
+    const pool = others.length ? others : g.members; g.chef = pool[rnd(pool.length)];
+  });
+  if(history[0]){ history[0].leaders = groups.map(x => x.chef).filter(Boolean); store.set('gg_history', history); }
+  render(); toast('Neue Leiter:innen ausgelost.');
+};
+$('result').addEventListener('click', e => {
+  if(e.target.closest('.tname')) return;
+  const m = e.target.closest('.member'); if(!m) return;
+  const g = groups[+m.dataset.g];
+  g.chef = g.chef === m.dataset.n ? null : m.dataset.n;
+  if(history[0]){ history[0].leaders = groups.map(x => x.chef).filter(Boolean); store.set('gg_history', history); }
+  render();
+});
+$('copy').onclick = () => {
+  if(!groups.length) return toast('Zuerst Gruppen bilden.');
+  const txt = groups.map((g,i) => `${teamNames[i] || 'Team '+(i+1)}\n` + (g.chef ? [g.chef, ...g.members.filter(m=>m!==g.chef)] : g.members)
+    .map(m => '- ' + m + (m===g.chef ? ' (Leiter:in)' : '')).join('\n')).join('\n\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => toast('Kopiert.'), () => toast('Kopieren nicht möglich.'));
+};
+$('print').onclick = () => window.print();
+try{ if(window.self!==window.top) $('print').style.display='none'; }catch(e){ $('print').style.display='none'; }
+$('present').onclick = () => {
+  const on = document.body.classList.toggle('present');
+  $('present').textContent = on ? 'Beenden' : 'Präsentieren';
+  try{ on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); }catch(e){}
+};
+document.addEventListener('fullscreenchange', () => {
+  if(!document.fullscreenElement && document.body.classList.contains('present')){
+    document.body.classList.remove('present'); $('present').textContent = 'Präsentieren';
+  }
+});
+
+renderChips();
+</script>
+</body>
+</html>

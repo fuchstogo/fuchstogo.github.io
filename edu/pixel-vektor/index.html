@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel oder Vektor?</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#1f2330; --muted:#5d6475;
+    --pix:#e8613c; --pix-l:#fde8e1; --vek:#2f6fdf; --vek-l:#e3ecfc;
+    --line:#e3e0d8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.5}
+  header{padding:40px 20px 24px;text-align:center}
+  h1{font-size:clamp(2rem,5vw,3rem);font-weight:900;margin:0 0 8px}
+  h1 .p{color:var(--pix)} h1 .v{color:var(--vek)}
+  header p{margin:0 auto;max-width:640px;color:var(--muted)}
+  main{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0}
+  h2{margin:0 0 6px;font-size:1.5rem;display:flex;align-items:center;gap:12px}
+  .nr{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font-size:1rem;flex:none}
+  .lead{color:var(--muted);margin:0 0 18px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:720px){.two{grid-template-columns:1fr}}
+  .panel{border-radius:14px;padding:16px;text-align:center}
+  .panel.pix{background:var(--pix-l)} .panel.vek{background:var(--vek-l)}
+  .panel h3{margin:0 0 10px;font-size:1.2rem}
+  .pix h3{color:var(--pix)} .vek h3{color:var(--vek)}
+  .view{width:100%;max-width:300px;aspect-ratio:1;background:#fff;border-radius:10px;display:block;margin:0 auto;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  canvas.view{image-rendering:pixelated}
+  .zoombar{display:flex;align-items:center;gap:14px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+  input[type=range]{width:min(420px,80vw);accent-color:var(--ink)}
+  .zoomval{font-weight:900;font-size:1.6rem;min-width:70px}
+  .hint{font-size:.95rem;color:var(--muted);margin-top:10px}
+  .box{background:#faf9f6;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-top:14px}
+  /* Pixel-Malbrett */
+  .paintwrap{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+  #grid{display:grid;grid-template-columns:repeat(12,1fr);width:min(360px,86vw);aspect-ratio:1;border:2px solid var(--ink);touch-action:none;user-select:none}
+  #grid div{border:1px solid #e9e6df;background:#fff}
+  #grid.nolines div{border-color:transparent}
+  .side{flex:1;min-width:240px}
+  .palette{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sw{width:40px;height:40px;border-radius:10px;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px #ccc inset}
+  .sw.on{border-color:var(--ink)}
+  button{font:inherit;font-size:.95rem;font-weight:700;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--ink);color:#fff;margin:0 6px 6px 0}
+  button.ghost{background:#ece9e2;color:var(--ink)}
+  .mini{display:flex;gap:16px;align-items:end;margin-top:14px;flex-wrap:wrap}
+  .mini canvas{image-rendering:pixelated;border:1px solid var(--line);background:#fff}
+  .mini small{display:block;color:var(--muted);font-size:.8rem;text-align:center}
+  .data{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;max-height:120px;overflow:auto;white-space:pre;background:#faf9f6;border-radius:8px;padding:8px;margin-top:10px}
+  /* Vektor */
+  #vsvg{width:min(380px,86vw);aspect-ratio:1;background:#fff;border:2px solid var(--ink);border-radius:6px;touch-action:none;display:block}
+  .handle{cursor:grab;fill:#fff;stroke:var(--vek);stroke-width:2.5}
+  .handle:hover{fill:var(--vek-l)}
+  pre.code{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;background:#1f2330;color:#e8ecf5;border-radius:10px;padding:14px;overflow:auto;margin:10px 0}
+  pre.code .k{color:#8fb7ff} pre.code .n{color:#ffcf7a}
+  /* Vergleich */
+  table{width:100%;border-collapse:collapse;font-size:1rem}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th:first-child,td:first-child{font-weight:700;width:22%}
+  thead th{font-size:1.1rem}
+  thead th.p{color:var(--pix)} thead th.v{color:var(--vek)}
+  .merk{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media (max-width:720px){.merk{grid-template-columns:1fr}}
+  .merk div{border-radius:12px;padding:14px 16px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="p">Pixel</span> oder <span class="v">Vektor</span>?</h1>
+  <p>Bilder am Computer gibt es in zwei Arten. Sie sehen oft gleich aus. Aber sie sind ganz unterschiedlich gespeichert. Probiere es aus!</p>
+</header>
+
+<main>
+
+<!-- 1 ZOOM -->
+<section>
+  <h2><span class="nr">1</span> Ganz nah heranzoomen</h2>
+  <p class="lead">Links und rechts siehst du das gleiche Smiley. Zieh am Regler und vergrössere beide Bilder. Was passiert?</p>
+  <div class="two">
+    <div class="panel pix">
+      <h3>Pixelgrafik</h3>
+      <canvas id="zPix" class="view" width="600" height="600"></canvas>
+    </div>
+    <div class="panel vek">
+      <h3>Vektorgrafik</h3>
+      <svg id="zVek" class="view" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="16" fill="#ffd23f" stroke="#1f2330" stroke-width="1.2"/>
+        <ellipse cx="14.5" cy="15.5" rx="1.8" ry="2.6" fill="#1f2330"/>
+        <ellipse cx="25.5" cy="15.5" rx="1.8" ry="2.6" fill="#1f2330"/>
+        <path d="M11.5 23 Q20 31.5 28.5 23" fill="none" stroke="#1f2330" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="zoombar">
+    <span>🔍</span>
+    <input type="range" id="zoom" min="1" max="20" step="0.5" value="1">
+    <span class="zoomval" id="zoomVal">1×</span>
+  </div>
+  <p class="hint" id="zoomMsg" style="text-align:center">Tipp: Zoome auf 10× oder mehr.</p>
+</section>
+
+<!-- 2 PIXEL -->
+<section>
+  <h2><span class="nr">2</span> Ein Bild aus lauter Kästchen</h2>
+  <p class="lead">Eine Pixelgrafik ist ein Raster aus kleinen Quadraten. Jedes Quadrat heisst <b>Pixel</b> und hat genau eine Farbe. Male selber ein Pixelbild!</p>
+  <div class="paintwrap">
+    <div id="grid"></div>
+    <div class="side">
+      <div class="palette" id="palette"></div>
+      <button id="btnHeart">Herz laden</button>
+      <button class="ghost" id="btnClear">Leeren</button>
+      <button class="ghost" id="btnLines">Linien aus</button>
+      <div class="mini">
+        <div><canvas id="m1" width="12" height="12" style="width:12px;height:12px"></canvas><small>Originalgrösse</small></div>
+        <div><canvas id="m2" width="12" height="12" style="width:48px;height:48px"></canvas><small>4× gross</small></div>
+        <div><canvas id="m3" width="12" height="12" style="width:120px;height:120px"></canvas><small>10× gross</small></div>
+      </div>
+      <div class="box">
+        So speichert der Computer dein Bild: <b>144 Pixel</b> (12 × 12), für jedes eine Farbe.
+        <div class="data" id="pixData"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 VEKTOR -->
+<section>
+  <h2><span class="nr">3</span> Ein Bild aus einem Bauplan</h2>
+  <p class="lead">Eine Vektorgrafik speichert keine Kästchen. Sie speichert einen <b>Bauplan</b>: Punkte, Linien, Formen und Farben. Der Computer zeichnet das Bild jedes Mal neu. Zieh an den weissen Punkten!</p>
+  <div class="paintwrap">
+    <svg id="vsvg" viewBox="0 0 300 300">
+      <rect x="0" y="0" width="300" height="300" fill="#f2f7ff"/>
+      <circle id="sun" cx="235" cy="65" r="32" fill="#ffd23f"/>
+      <polygon id="house" fill="#e8613c" stroke="#1f2330" stroke-width="3" stroke-linejoin="round"/>
+      <g id="handles"></g>
+    </svg>
+    <div class="side">
+      <div class="palette" id="vpal"></div>
+      <button class="ghost" id="btnReset">Zurücksetzen</button>
+      <p style="margin:12px 0 4px"><b>Der Bauplan</b> (so steht es in der Datei):</p>
+      <pre class="code" id="vcode"></pre>
+      <div class="box">Egal wie gross du das Bild machst: Der Bauplan bleibt gleich kurz. Darum bleiben die Kanten immer scharf.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 VERGLEICH -->
+<section>
+  <h2><span class="nr">4</span> Der Vergleich</h2>
+  <p class="lead">Das Wichtigste auf einen Blick.</p>
+  <table>
+    <thead><tr><th></th><th class="p">Pixelgrafik</th><th class="v">Vektorgrafik</th></tr></thead>
+    <tbody>
+      <tr><td>Aufbau</td><td>Raster aus vielen farbigen Pixeln</td><td>Bauplan aus Punkten, Linien und Formen</td></tr>
+      <tr><td>Vergrössern</td><td>Wird treppig und unscharf</td><td>Bleibt immer scharf</td></tr>
+      <tr><td>Gut für</td><td>Fotos, Screenshots, gemalte Bilder mit vielen Farbverläufen</td><td>Logos, Symbole, Schriften, Pläne, Vorlagen für Plotter und Lasercutter</td></tr>
+      <tr><td>Dateiformate</td><td>JPG, PNG, GIF</td><td>SVG, PDF, AI</td></tr>
+      <tr><td>Programme</td><td>Paint, Fotos-App, Photoshop</td><td>Inkscape, Canva, Illustrator, Figma</td></tr>
+    </tbody>
+  </table>
+  <div class="merk">
+    <div style="background:var(--pix-l);color:#a83a1c">Pixelgrafik = viele kleine Farbkästchen. Beim Vergrössern sieht man die Kästchen.</div>
+    <div style="background:var(--vek-l);color:#1d4ea8">Vektorgrafik = ein Bauplan. Beim Vergrössern wird neu gezeichnet und alles bleibt scharf.</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- 1 ZOOM ---------- */
+const S = 40;
+const src = document.createElement('canvas'); src.width = S; src.height = S;
+(function drawSmiley(){
+  const c = src.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0,0,S,S);
+  c.beginPath(); c.arc(20,20,16,0,Math.PI*2); c.fillStyle='#ffd23f'; c.fill();
+  c.lineWidth = 1.2; c.strokeStyle = '#1f2330'; c.stroke();
+  c.fillStyle = '#1f2330';
+  c.beginPath(); c.ellipse(14.5,15.5,1.8,2.6,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.ellipse(25.5,15.5,1.8,2.6,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.moveTo(11.5,23); c.quadraticCurveTo(20,31.5,28.5,23);
+  c.lineWidth = 1.6; c.lineCap = 'round'; c.stroke();
+})();
+const zPix = document.getElementById('zPix'), zc = zPix.getContext('2d');
+const zVek = document.getElementById('zVek');
+const zoom = document.getElementById('zoom');
+const FX = 27, FY = 25; // Zoom-Ziel: Rand des Lächelns
+function renderZoom(){
+  const z = parseFloat(zoom.value), w = S / z;
+  const x0 = Math.min(Math.max(FX - w/2, 0), S - w);
+  const y0 = Math.min(Math.max(FY - w/2, 0), S - w);
+  zc.imageSmoothingEnabled = false;
+  zc.clearRect(0,0,600,600);
+  zc.drawImage(src, x0, y0, w, w, 0, 0, 600, 600);
+  const px = 600 / w;
+  if (px >= 24){
+    zc.strokeStyle = 'rgba(0,0,0,.15)'; zc.lineWidth = 1;
+    const sx = Math.ceil(x0) - x0, sy = Math.ceil(y0) - y0;
+    for (let i = sx; i <= w; i++){ const p = i*px; zc.beginPath(); zc.moveTo(p,0); zc.lineTo(p,600); zc.stroke(); }
+    for (let i = sy; i <= w; i++){ const p = i*px; zc.beginPath(); zc.moveTo(0,p); zc.lineTo(600,p); zc.stroke(); }
+  }
+  zVek.setAttribute('viewBox', `${x0} ${y0} ${w} ${w}`);
+  document.getElementById('zoomVal').textContent = (z % 1 ? z.toFixed(1) : z) + '×';
+  const msg = document.getElementById('zoomMsg');
+  if (z < 4) msg.textContent = 'Tipp: Zoome auf 10× oder mehr.';
+  else if (z < 10) msg.textContent = 'Links wird das Bild schon treppig. Rechts bleibt die Linie glatt.';
+  else msg.textContent = 'Links siehst du jetzt die einzelnen Pixel als Kästchen. Rechts ist die Kante immer noch scharf.';
+}
+zoom.addEventListener('input', renderZoom);
+renderZoom();
+
+/* ---------- 2 PIXEL ---------- */
+const COLORS = [
+  ['weiss','#ffffff'],['schwarz','#1f2330'],['rot','#e8413c'],['gelb','#ffd23f'],
+  ['grün','#3cb371'],['blau','#2f6fdf'],['rosa','#ff8fb1'],['braun','#8b5a2b']
+];
+const N = 12;
+let pixels = Array(N*N).fill(0), cur = 2, painting = false;
+const grid = document.getElementById('grid'), pal = document.getElementById('palette');
+COLORS.forEach((c,i)=>{
+  const b = document.createElement('div'); b.className = 'sw' + (i===cur?' on':'');
+  b.style.background = c[1]; b.title = c[0];
+  b.onclick = ()=>{ cur = i; [...pal.children].forEach((x,j)=>x.classList.toggle('on', j===i)); };
+  pal.appendChild(b);
+});
+for (let i=0;i<N*N;i++){
+  const d = document.createElement('div'); d.dataset.i = i; grid.appendChild(d);
+}
+function paintAt(e){
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (el && el.parentNode === grid){ pixels[+el.dataset.i] = cur; renderPixels(); }
+}
+grid.addEventListener('pointerdown', e=>{ painting = true; paintAt(e); });
+window.addEventListener('pointermove', e=>{ if (painting) paintAt(e); });
+window.addEventListener('pointerup', ()=> painting = false);
+
+function renderPixels(){
+  [...grid.children].forEach((d,i)=> d.style.background = COLORS[pixels[i]][1]);
+  ['m1','m2','m3'].forEach(id=>{
+    const c = document.getElementById(id).getContext('2d');
+    pixels.forEach((p,i)=>{ c.fillStyle = COLORS[p][1]; c.fillRect(i%N, Math.floor(i/N), 1, 1); });
+  });
+  let t = '';
+  for (let r=0;r<N;r++){
+    t += 'Zeile ' + String(r+1).padStart(2,' ') + ': ' + pixels.slice(r*N, r*N+N).map(p=>COLORS[p][0]).join(', ') + '\n';
+  }
+  document.getElementById('pixData').textContent = t;
+}
+const HEART = [
+  '............',
+  '..rr....rr..',
+  '.rrrr..rrrr.',
+  'rrwrrrrrrrrr',
+  'rwwrrrrrrrrr',
+  'rrrrrrrrrrrr',
+  '.rrrrrrrrrr.',
+  '..rrrrrrrr..',
+  '...rrrrrr...',
+  '....rrrr....',
+  '.....rr.....',
+  '............'
+];
+document.getElementById('btnHeart').onclick = ()=>{
+  pixels = HEART.join('').split('').map(ch => ch==='r'?2 : ch==='w'?6 : 0);
+  renderPixels();
+};
+document.getElementById('btnClear').onclick = ()=>{ pixels.fill(0); renderPixels(); };
+document.getElementById('btnLines').onclick = function(){
+  grid.classList.toggle('nolines');
+  this.textContent = grid.classList.contains('nolines') ? 'Linien an' : 'Linien aus';
+};
+renderPixels();
+
+/* ---------- 3 VEKTOR ---------- */
+const vsvg = document.getElementById('vsvg'), house = document.getElementById('house');
+const sun = document.getElementById('sun'), hg = document.getElementById('handles');
+const START = { pts: [[70,250],[70,160],[140,95],[210,160],[210,250]], sun:{cx:235,cy:65,r:32}, fill:'#e8613c' };
+let st = JSON.parse(JSON.stringify(START));
+const VCOLS = ['#e8613c','#3cb371','#2f6fdf','#ffd23f','#8b5a2b','#ff8fb1'];
+const vpal = document.getElementById('vpal');
+VCOLS.forEach(c=>{
+  const b = document.createElement('div'); b.className='sw'+(c===st.fill?' on':''); b.style.background=c;
+  b.onclick = ()=>{ st.fill = c; [...vpal.children].forEach(x=>x.classList.toggle('on', x===b)); renderVek(); };
+  vpal.appendChild(b);
+});
+function svgPoint(e){
+  const p = vsvg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  const q = p.matrixTransform(vsvg.getScreenCTM().inverse());
+  return [Math.round(Math.min(Math.max(q.x,5),295)), Math.round(Math.min(Math.max(q.y,5),295))];
+}
+let drag = null;
+function makeHandle(kind, idx){
+  const h = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  h.setAttribute('r', 9); h.setAttribute('class','handle');
+  h.addEventListener('pointerdown', e=>{ drag = {kind, idx}; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+  h.addEventListener('pointermove', e=>{
+    if (!drag || drag.kind!==kind || drag.idx!==idx) return;
+    const [x,y] = svgPoint(e);
+    if (kind==='pt') st.pts[idx] = [x,y];
+    else if (kind==='sunC'){ st.sun.cx = x; st.sun.cy = y; }
+    else if (kind==='sunR'){ st.sun.r = Math.max(8, Math.min(90, Math.round(Math.hypot(x-st.sun.cx, y-st.sun.cy)))); }
+    renderVek();
+  });
+  h.addEventListener('pointerup', ()=> drag = null);
+  hg.appendChild(h); return h;
+}
+const hp = st.pts.map((_,i)=>makeHandle('pt', i));
+const hSunC = makeHandle('sunC'), hSunR = makeHandle('sunR');
+hSunR.style.stroke = '#c99a00';  hSunC.style.stroke = '#c99a00';
+function renderVek(){
+  house.setAttribute('points', st.pts.map(p=>p.join(',')).join(' '));
+  house.setAttribute('fill', st.fill);
+  sun.setAttribute('cx', st.sun.cx); sun.setAttribute('cy', st.sun.cy); sun.setAttribute('r', st.sun.r);
+  st.pts.forEach((p,i)=>{ hp[i].setAttribute('cx',p[0]); hp[i].setAttribute('cy',p[1]); });
+  hSunC.setAttribute('cx', st.sun.cx); hSunC.setAttribute('cy', st.sun.cy);
+  hSunR.setAttribute('cx', st.sun.cx + st.sun.r); hSunR.setAttribute('cy', st.sun.cy);
+  const pts = st.pts.map(p=>`<span class="n">${p[0]},${p[1]}</span>`).join(' ');
+  document.getElementById('vcode').innerHTML =
+`<span class="k">Kreis</span>
+  Mitte: <span class="n">${st.sun.cx}, ${st.sun.cy}</span>
+  Radius: <span class="n">${st.sun.r}</span>
+  Farbe: <span class="n">gelb</span>
+
+<span class="k">Vieleck</span>
+  Punkte: ${pts}
+  Farbe: <span class="n">${st.fill}</span>
+  Rand: <span class="n">schwarz, 3 dick</span>`;
+}
+document.getElementById('btnReset').onclick = ()=>{
+  st = JSON.parse(JSON.stringify(START));
+  [...vpal.children].forEach((x,i)=>x.classList.toggle('on', i===0));
+  renderVek();
+};
+renderVek();
+</script>
+</body>
+</html>

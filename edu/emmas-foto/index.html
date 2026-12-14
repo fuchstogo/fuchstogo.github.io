@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emmas Foto unterwegs</title>
+<meta name="claude:search" content="Interaktive Lernseite für die Oberstufe zu Infrastruktur, Daten, Internetdienst und WWW. Auf einer Karte mit Routern, Kabeln und Funkmast wählen die Schüler:innen einen Dienst, lenken den Lastwagen als Router ans Ziel, lösen danach ein Quiz und schreiben eigene Erklärungen. Drei Kapitel: Entdecken, Prüfen (einfach), Erklären (erhöht). Feste Farbe pro Begriff. Informatik, Internet als Strassennetz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Istok+Web:wght@400;700&display=swap">
+<style>
+/* VOICE Alltag, Lernen in der Oberstufe
+   IDEA Strassenkarte von oben, auf der man selbst fährt
+   PICTURE Netz aus Routern und Kabeln zwischen Handys und Servern
+   COLOUR Blau = Infrastruktur, Gelb = Daten, Rot = Internetdienst, sonst Himmel und Land
+   TYPE Istok Web, nahe an der Schrift auf Strassenschildern
+   LAYOUT Karte gross, aktueller Schritt direkt daneben, auf dem Handy direkt darunter */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a24);--ink:light-dark(#10202f,#f0f6fa);--inv:light-dark(#fff,#10202f);--sky:light-dark(#a9def5,#17384c);--land:light-dark(#d5e8b4,#1f382c);--land2:light-dark(#bedb95,#294a37);--lake:light-dark(#a4dce4,#1c4b59);--sand:light-dark(#f3dfa6,#5f5636);--line:light-dark(#8695a3,#5f7486);--soft:light-dark(#eaf5fb,#1b2c3a);--infra:#0b55ab;--data:#ffc931;--serv:#c81e27}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html{font-size:clamp(16px,1.25vw,28px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.45 "Istok Web","Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:1.6rem}
+button{font:inherit;font-weight:700;line-height:1.25;min-height:2.9rem;padding:.5rem 1rem;border-radius:.4rem;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+button:hover:enabled{background:var(--soft)}
+button.main{background:var(--ink);color:var(--inv)}
+button.main:hover:enabled{background:var(--ink);opacity:.88}
+button:disabled{cursor:default;border-color:var(--line);color:light-dark(#526272,#a5b5c2)}
+button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:.2em;padding-inline:.3rem;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h2:focus{outline:none}
+.infra{background:var(--infra);color:#fff}
+.data{background:var(--data);color:#10202f}
+.serv{background:var(--serv);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sky);padding:1rem max(3vw,16px) 0;display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;align-items:end;justify-content:space-between}
+h1{font-size:clamp(1.5rem,1.1rem + 1.6vw,1.85rem);padding-bottom:.8rem}
+nav{display:flex;gap:.3rem}
+nav a{padding:.65rem .85rem;min-height:2.9rem;border-radius:.5rem .5rem 0 0;color:var(--ink);font-weight:700;text-decoration:none}
+nav span{font-weight:400}
+nav a:hover{text-decoration:underline}
+nav a[aria-current]{background:var(--bg)}
+@media(max-width:600px){header{padding-top:.75rem}h1{padding-bottom:0}nav{width:100%}nav a{flex:1;text-align:center;padding:.4rem .2rem;line-height:1.25;display:grid;align-content:center}}
+</style>
+<header>
+  <h1>Wie kommt Emmas Foto auf Lisas Handy?</h1>
+  <nav aria-label="Kapitel"><a href="#entdecken" aria-current="page">1. Entdecken</a><a href="#pruefen">2. Prüfen <span>(einfach)</span></a><a href="#erklaeren">3. Erklären <span>(erhöht)</span></a></nav>
+</header>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) 23rem}
+.map{position:relative;height:clamp(27rem,calc(100svh - 13rem),44rem);background:var(--land)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map text{font-family:"Istok Web","Segoe UI",Arial,sans-serif;font-weight:700}
+.opt{cursor:pointer}
+.panel{padding:1.4rem 1.5rem;display:flex;flex-direction:column;gap:.8rem;justify-content:center}
+.panel .b{display:flex;flex-direction:column;gap:.55rem}
+.panel .b.row{flex-direction:row;flex-wrap:wrap}
+.panel .b.row button{flex:1 0 auto;text-align:center;padding-inline:.5rem}
+.prog{font-weight:700;display:flex;align-items:center;gap:.5rem}
+.prog i{width:1.6rem;height:.55rem;border-radius:.3rem;border:2px solid var(--ink)}
+.prog i.d{background:var(--ink)}
+.note{background:var(--soft);padding:.6rem .8rem;border-radius:.4rem;font-weight:700}
+.shot{width:100%;max-width:15rem;aspect-ratio:3/2;border:.35rem solid var(--data);border-radius:.4rem;overflow:hidden}
+.shot svg{width:100%;height:100%;display:block}
+.parts{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:var(--data)}
+.parts div{background:var(--soft);display:grid;place-items:center;font-weight:700;overflow:hidden}
+.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.leg>div{padding:1.1rem max(1.5vw,16px) 1.3rem}
+.leg h3{font-size:1.3rem;line-height:1.2;margin-bottom:.2rem}
+@media(max-width:999px){.play{grid-template-columns:minmax(0,1fr)}.map{height:25rem}.panel{padding:1.1rem max(3vw,16px) 1.5rem;justify-content:start;min-height:17rem}}
+@media(max-width:600px){.leg{grid-template-columns:minmax(0,1fr)}.panel{gap:.6rem;padding-top:.8rem}h2{font-size:1.35rem}.shot{max-width:9rem}}
+</style>
+<main>
+<section id="c-entdecken" aria-label="Entdecken">
+  <div class="play">
+    <div class="map"><svg id="map" role="img" aria-label="Karte mit einem Netz: Lisas Handy ist per Funk mit einem Funkmast verbunden. Emmas Handy ist per WLAN mit einem Router verbunden. Dazwischen führen Kabel über vier Router zum Likely-Server, zum E-Mail-Server, zum Telefonie-Server und zu Emmas Handy."></svg></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <div class="leg">
+    <div class="infra"><h3>Infrastruktur</h3><p>Kabel, Router und Funkmasten. Sie sind wie Strassen und Kreuzungen.</p></div>
+    <div class="data"><h3>Daten</h3><p>Zum Beispiel Fotos, Texte oder Stimmen. Sie sind wie die Ladung.</p></div>
+    <div class="serv"><h3>Internetdienst</h3><p>Er bringt Daten ans Ziel, wie eine Transportfirma. Beispiele: WWW, E-Mail, Internettelefonie.</p></div>
+  </div>
+</section>
+
+<style>
+.page{max-width:54rem;margin:auto;padding:clamp(1.6rem,4vw,3rem) max(4vw,16px) 3rem}
+.bar{display:flex;gap:.3rem;margin:.9rem 0 1.8rem}
+.bar i{flex:1;height:.6rem;border-radius:.3rem;background:var(--soft);border:1.5px solid var(--line)}
+.bar i.ok{background:var(--ink);border-color:var(--ink)}
+.bar i.late{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 7px)}
+.bar i.now{border:2.5px solid var(--ink)}
+.ask{font-size:clamp(1.35rem,1.1rem + 1.2vw,1.9rem);font-weight:700;line-height:1.2;text-wrap:balance}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1.3rem 0}
+.ans button{min-height:4.6rem;font-size:1.15rem}
+.ans button.infra,.ans button.data,.ans button.serv{border-color:transparent}
+.ans button.infra:hover:enabled{background:#0a4a95}
+.ans button.data:hover:enabled{background:#f2b90f}
+.ans button.serv:hover:enabled{background:#ad1720}
+.ans button.no{background:var(--bg);color:light-dark(#526272,#a5b5c2);border:2px dashed var(--line);text-decoration:line-through}
+.ans button.yes{outline:4px solid var(--ink);outline-offset:3px}
+.ans button:not(.infra,.data,.serv).yes{background:var(--ink);color:var(--inv)}
+.fb{min-height:3.4rem}
+.todo{margin:.6rem 0 1.2rem;padding-left:1.2rem}
+.todo li{margin:.35rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+@media(max-width:600px){.ans{grid-template-columns:minmax(0,1fr)}.ans button{min-height:3.3rem}.fb{min-height:4.6rem}}
+</style>
+<section id="c-pruefen" aria-label="Prüfen" hidden><div class="page" id="quiz"></div></section>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:1.2rem 0 1.6rem}
+.pick button{text-align:center;border-width:2px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
+.pick small{display:block;font-size:.875rem;font-weight:400}
+label{display:block}
+.start{margin:.5rem 0 .7rem}
+textarea{width:100%;min-height:9rem;font:inherit;font-size:1.15rem;padding:.8rem;border:2px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--ink);resize:vertical;display:block}
+textarea:focus{border-color:var(--ink)}
+.cmp{margin:.8rem 0 0}
+.ex{margin-top:.8rem;padding:.8rem 1rem;background:var(--soft);border-radius:.4rem}
+.end{margin-top:2rem;padding-top:1.2rem;border-top:2px solid var(--line)}
+@media(max-width:600px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="c-erklaeren" aria-label="Erklären" hidden><div class="page">
+  <h2>Erkläre in eigenen Worten</h2>
+  <div class="pick" id="pick" role="group" aria-label="Aufgabe wählen"></div>
+  <label for="answer" class="ask" id="wq"></label>
+  <p class="start" id="ws"></p>
+  <textarea id="answer" aria-describedby="ws"></textarea>
+  <div class="row cmp"><button id="cmp"></button><button id="nextw">Nächste Aufgabe</button></div>
+  <div class="ex" id="ex" hidden></div>
+  <div class="row end"><button class="main" id="copy">Alle Antworten kopieren</button><button class="quiet" id="clear">Alle Antworten löschen</button><span id="msg" role="status"></span></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* Kapitel */
+const chapters=['entdecken','pruefen','erklaeren'];
+const show=()=>{
+  const h=location.hash.slice(1),c=chapters.includes(h)?h:'entdecken';
+  chapters.forEach(x=>{$('c-'+x).hidden=x!==c});
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+c)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  scrollTo(0,0);
+};
+addEventListener('hashchange',show);
+
+/* Zeichnungen */
+const photo=(x,y,w,h,vb='0 0 120 80')=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><rect width="120" height="80" fill="#ffd9a0"/><circle cx="84" cy="30" r="13" fill="#fff3c9"/><rect y="38" width="120" height="24" fill="#2b93bd"/><path d="M62 44h44M70 50h28M76 56h16" stroke="#fff3c9" stroke-width="2"/><path d="M0 60Q50 48 120 64V80H0Z" fill="#f0c56d"/><path d="M36 26L42 72" stroke="#7a4a2a" stroke-width="3"/><path d="M8 36Q30 4 64 28Z" fill="#d3222a"/><path d="M26 32Q30 16 36 17Q46 18 46 30Z" fill="#fff"/></svg>`;
+const part=i=>`${i%2*60} ${(i>>1)*40} 60 40`;
+const loads={
+  call:c=>`<text x="${c}" y="-63" text-anchor="middle" font-size="29" fill="#10202f">Anruf</text>`,
+  ...Object.fromEntries([0,1,2,3].map(i=>['p'+i,c=>photo(c-53,-98,106,50,part(i))])),
+  ask:c=>`<text x="${c}" y="-63" text-anchor="middle" font-size="29" fill="#10202f">Foto?</text>`,
+  photo:c=>photo(c-48,-98,96,48),
+  mail:c=>`<rect x="${c-27}" y="-93" width="54" height="37" rx="3" fill="#fff" stroke="#10202f" stroke-width="3.5"/><path d="M${c-26} -91L${c} -71L${c+26} -91" fill="none" stroke="#10202f" stroke-width="3.5"/>`,
+  voice:c=>[14,30,40,22,34,16].map((h,i)=>`<rect x="${c-35+i*12.5}" y="${-74-h/2}" width="7" height="${h}" rx="3.5" fill="#10202f"/>`).join('')};
+const truck=(d,name,load)=>{
+  const X=(x,w)=>d>0?x:-x-w,c=d*-28;
+  const wheel=x=>`<circle cx="${d*x}" cy="-11" r="13" fill="#10161d" stroke="#fff" stroke-width="2"/><circle cx="${d*x}" cy="-11" r="5" fill="#cfd8df"/>`;
+  return `<ellipse cy="2" rx="94" ry="6" fill="#0004"/><rect x="${X(-86,116)}" y="-103" width="116" height="58" rx="4" fill="#ffc931" stroke="#fff" stroke-width="3"/>${loads[load](c)}<path d="M${d*-89} -12V-47H${d*34}V-80H${d*62}Q${d*69} -80 ${d*73} -70L${d*87} -44V-12Z" fill="#c81e27" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M${d*45} -46V-70H${d*61}L${d*73} -46Z" fill="#dcf3fb"/><text x="${c}" y="-21" text-anchor="middle" font-size="${name.length<2?34:name.length>7?22.5:27}" fill="#fff">${name}</text>${wheel(-62)}${wheel(58)}`;
+};
+
+/* Netz: Knoten quer und hoch, Verbindungen mit Krümmung */
+const N={L:[.07,.5,.15,.83],M:[.22,.5,.47,.85],A:[.38,.5,.5,.63],B:[.54,.24,.22,.47],C:[.54,.76,.78,.47],D:[.7,.5,.5,.37],S:[.91,.2,.17,.16],P:[.925,.5,.5,.16],E:[.91,.8,.83,.16],T:[.36,.82,.86,.73]};
+const E=[['L','M',0,1],['M','A',0],['A','B',-.14],['A','C',.14],['B','D',-.1],['C','D',.1],['B','S',-.08],['D','P',0,1],['C','E',.08],['C','T',.06]];
+const place={L:'Lisas Handy',P:'Emmas Handy',S:'Likely-Server',E:'E-Mail-Server',T:'Telefonie-Server'};
+const toName={P:'zu Emmas Handy',S:'zum Likely-Server',E:'zum E-Mail-Server',T:'zum Telefonie-Server'};
+const isRouter=n=>'ABCD'.includes(n);
+const nb=n=>E.filter(e=>e[0]===n||e[1]===n).map(e=>e[0]===n?e[1]:e[0]);
+const edge=(a,b)=>E.findIndex(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
+
+/* Aufträge */
+const jobs=[
+ {k:'foto',back:'L',bh:'Vier Pakete unterwegs',bt:'Grosse Datenmengen werden aufgeteilt. Die Pakete können verschiedene Wege nehmen.',goal:'S',name:'WWW',load:'ask',btn:'Emmas Foto auf der Webseite Likely anschauen',to:'zum Likely-Server',
+  no:{'E-Mail':'Der E-Mail-Dienst transportiert E-Mails. Lisa will aber eine Webseite öffnen.','Telefonie':'Die Internettelefonie transportiert Gespräche. Lisa will aber eine Webseite öffnen.'},
+  yes:'Richtig. Das WWW (World Wide Web) ist für Webseiten zuständig.',
+  wrong:'Lisa will das Foto vom Likely-Server holen.',h:'Beim Likely-Server',t:'Hier ist das Foto gespeichert. Ein Server ist ein Computer, der Daten für andere bereithält. Für die Reise wird das Foto in Pakete aufgeteilt.',b:'Foto in Paketen losschicken',
+  dh:'Das Foto ist da!',dt:'Lisas Handy hat die Pakete wieder richtig zusammengesetzt. In Wirklichkeit sind es viel mehr als vier. Auch E-Mails und Gespräche reisen in Paketen.'},
+ {k:'mail',back:'P',bh:'Weiter zu Emma',bt:'Emmas Handy holt die E-Mail beim Server ab. Die Router kennen den Weg.',cut:'AC',goal:'E',name:'E-Mail',load:'mail',btn:'Emma eine E-Mail schicken',to:'zum E-Mail-Server',
+  no:{'WWW':'Das WWW ist für Webseiten zuständig. Hier geht es um eine Nachricht.','Telefonie':'Die Internettelefonie transportiert Gespräche. Hier geht es um eine geschriebene Nachricht.'},
+  yes:'Richtig. Für E-Mails gibt es einen eigenen Dienst.',
+  wrong:'Die E-Mail muss zuerst zum E-Mail-Server.',
+  h:'Beim E-Mail-Server',t:'Der Server bewahrt die E-Mail für Emma auf. Ihr Handy muss dafür nicht eingeschaltet sein.',b:'Emma öffnet ihr Postfach',
+  dh:'Emma hat die E-Mail!',dt:'Emma kann sie jetzt lesen. Meistens bleibt die E-Mail auch danach auf dem Server, bis Emma sie löscht.'},
+ {k:'anruf',back:'P',bh:'Weiter zu Emma',bt:'Der Anruf fährt zu Emmas Handy.',goal:'T',name:'Telefonie',load:'call',btn:'Emma übers Internet anrufen',to:'zum Telefonie-Server',
+  no:{'WWW':'Das WWW ist für Webseiten zuständig. Lisa will aber mit Emma sprechen.','E-Mail':'Der E-Mail-Dienst transportiert Nachrichten. Lisa will aber mit Emma sprechen.'},
+  yes:'Richtig. Die Internettelefonie transportiert Gespräche.',
+  wrong:'Zuerst muss der Telefonie-Server den Anruf vermitteln.',h:'Beim Telefonie-Server',t:'Der Server weiss, wie Emmas Handy erreichbar ist. Er leitet den Anruf weiter.',b:'Bei Emma klingeln',
+  dh:'Lisa und Emma hören sich!',dt:'Hier fuhren die Stimmen ohne Umweg über den Server. Bei manchen Apps laufen sie über einen Server. Das Netz braucht es immer.'}];
+const isCut=(a,b)=>!!job&&job.cut===[a,b].sort().join('');
+const services=['WWW','E-Mail','Telefonie'];
+
+/* Zustand */
+let phase='order',job=null,done=new Set(),note='',tried=new Set(),cur=null,at='',prev='',dir=1,load='',hasPhoto=false,cut=false,token=0,first=true,opts=[],G={};
+const s=$('map');
+const pill=(t,x,y,fill,cls='')=>{
+  const u=G.u,w=(t.length*7.7+18)*u,h=24*u;x=Math.max(w/2+5,Math.min(G.W-w/2-5,x));
+  return `<g ${cls}><rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="${4*u}" fill="${fill}" stroke="#fff" stroke-width="${1.6*u}"/><text x="${x}" y="${y+16.8*u}" text-anchor="middle" font-size="${14*u}" fill="#fff">${t}</text></g>`;
+};
+const pt=(a,b,t)=>{
+  const i=edge(a,b),p=$('e'+i),l=p.getTotalLength(),f=E[i][0]===a?t:1-t;
+  return p.getPointAtLength(l*f);
+};
+const elen=(a,b)=>$('e'+edge(a,b)).getTotalLength();
+const stopAt=(a,b)=>{ /* vor Handys und Servern anhalten */
+  if(isRouter(b)||b==='M')return 1;
+  return Math.max(b==='L'?.42:.12,1-88*G.u/elen(a,b));
+};
+const phone=(x,y,pic)=>{const u=G.u;return `<g transform="translate(${x} ${y}) scale(${u})"><rect x="-17" y="-29" width="34" height="58" rx="6" fill="#10202f" stroke="#fff" stroke-width="2"/><rect x="-13" y="-23" width="26" height="46" rx="2" fill="#fff"/>${pic?photo(-13,-20,26,28)+'<path d="M-9 14h18" stroke="#10202f" stroke-width="2.5"/>':'<path d="M-8 -14h16M-8 -7h16M-8 0h10" stroke="#93a1ad" stroke-width="3"/>'}</g>`};
+const server=(x,y,kind)=>{const u=G.u;return `<g transform="translate(${x} ${y}) scale(${u})"><rect x="-23" y="-29" width="46" height="58" rx="4" fill="#eef2f5" stroke="#10202f" stroke-width="3"/>${kind==='S'?photo(-18,-24,36,22):kind==='T'?'<path d="M-12 -10Q0 -26 12 -10" fill="none" stroke="#10202f" stroke-width="5.5"/><path d="M-18 -12h11v9h-11zM7 -12h11v9h-11z" fill="#10202f"/>':'<rect x="-15" y="-23" width="30" height="20" rx="2" fill="#fff" stroke="#10202f" stroke-width="2.5"/><path d="M-14 -22L0 -11L14 -22" fill="none" stroke="#10202f" stroke-width="2.5"/>'}${[3,11,19].map(v=>`<rect x="-18" y="${v}" width="36" height="5.5" rx="1" fill="#5d6d7b"/><circle cx="-14" cy="${v+2.75}" r="1.7" fill="#a6f5b8"/>`).join('')}</g>`};
+const setTruck=(id,p,d,name,ld,z=1)=>{
+  const g=$(id);if(!g)return;
+  const key=d+name+ld;if(g.dataset.k!==key){g.innerHTML=truck(d,name,ld);g.dataset.k=key}
+  g.setAttribute('transform',`translate(${Math.max(90*G.k,Math.min(G.W-90*G.k,p.x))} ${p.y+7*G.u}) scale(${G.k*z})`);
+};
+const move=()=>{
+  if(!cur){if($('tr'))$('tr').innerHTML='';return}
+  const a=pt(cur.a,cur.b,Math.max(0,cur.t-.02)),b=pt(cur.a,cur.b,Math.min(1,cur.t+.02));
+  if(Math.abs(b.x-a.x)>Math.abs(b.y-a.y)*.25)dir=b.x>=a.x?1:-1;
+  setTruck('tr',pt(cur.a,cur.b,cur.t),dir,job.name,load);
+};
+const tree=(x,y,r)=>`<circle cx="${x+r*.25}" cy="${y+r*.3}" r="${r}" fill="#0002"/><circle cx="${x}" cy="${y}" r="${r}" fill="light-dark(#77ad5a,#35614a)"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.45}" fill="light-dark(#95c777,#44775b)"/>`;
+const roof=(x,y,w,c)=>`<rect x="${x+3}" y="${y+4}" width="${w}" height="${w*.7}" fill="#0002"/><rect x="${x}" y="${y}" width="${w}" height="${w*.35}" fill="${c}"/><rect x="${x}" y="${y+w*.35}" width="${w}" height="${w*.35}" fill="${c}"/><rect x="${x}" y="${y+w*.35}" width="${w}" height="${w*.35}" fill="#0003"/>`;
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const tall=W<600,F=parseFloat(getComputedStyle(document.documentElement).fontSize),u=F/16*(tall?1:W>760?1.18:1.05);
+  G={W,H,u,k:.5*u,tall};
+  const X=n=>W*N[n][tall?2:0],Y=n=>H*N[n][tall?3:1];
+  const path=([a,b,c])=>{const x=X(a),y=Y(a),x2=X(b),y2=Y(b),c2=tall?c*-1:c;return `M${x} ${y}Q${(x+x2)/2-(y2-y)*c2} ${(y+y2)/2+(x2-x)*c2} ${x2} ${y2}`};
+  const d=E.map(path),cab=d.map((p,i)=>[p,i]).filter(x=>!E[x[1]][3]),air=d.map((p,i)=>[p,i]).filter(x=>E[x[1]][3]);
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const free=(x,y)=>Object.keys(N).every(n=>Math.hypot(X(n)-x,Y(n)-y)>62*u)&&E.every(([a,b])=>[.2,.35,.5,.65,.8].every(t=>Math.hypot(X(a)+(X(b)-X(a))*t-x,Y(a)+(Y(b)-Y(a))*t-y)>40*u));
+  let deco='';
+  for(let i=0;i<90;i++){const x=rnd()*W,y=rnd()*H,q=rnd();if(x<W*(tall?.36:.26)&&y>H*.5)continue;if(free(x,y))deco+=q<.75?tree(x,y,(6+q*9)*u):roof(x,y,(15+q*8)*u,q<.87?'#b8573f':'#c98a52')}
+  const lake=tall?`M0 ${H*.6}Q${W*.2} ${H*.62} ${W*.17} ${H*.73}Q${W*.1} ${H*.78} 0 ${H*.77}Z`:`M0 ${H*.64}Q${W*.1} ${H*.62} ${W*.17} ${H*.74}Q${W*.22} ${H*.88} ${W*.3} ${H}H0Z`;
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  s.innerHTML=`<rect width="${W}" height="${H}" fill="var(--land)"/>
+  <path d="M${W*.3} 0Q${W*.36} ${H*.2} ${W*.2} ${H*.3}T0 ${H*.36}V0Z" fill="var(--land2)"/><path d="M${W*.62} ${H}Q${W*.66} ${H*.72} ${W*.84} ${H*.66}T${W} ${H*.6}V${H}Z" fill="var(--land2)"/>
+  <path d="${lake}" fill="var(--lake)" stroke="var(--sand)" stroke-width="${26*u}" stroke-linejoin="round"/><path d="${lake}" fill="var(--lake)"/>
+  ${deco}
+  ${air.map(([p,i])=>`<path id="e${i}" d="${p}" fill="none" stroke="#fff" stroke-width="${9*u}" stroke-linecap="round" stroke-dasharray="1 ${13*u}"/><path d="${p}" fill="none" stroke="var(--infra)" stroke-width="${6*u}" stroke-linecap="round" stroke-dasharray="1 ${13*u}"/>`).join('')}
+  ${cab.map(([p,i])=>`<path id="e${i}" d="${p}" fill="none" stroke="#fff" stroke-width="${19*u}"/>`).join('')}
+  ${cab.map(([p])=>`<path d="${p}" fill="none" stroke="var(--infra)" stroke-width="${14*u}"/>`).join('')}
+  ${cab.map(([p])=>`<path d="${p}" fill="none" stroke="#fff" stroke-width="${1.8*u}" stroke-dasharray="${8*u} ${7*u}"/>`).join('')}
+  <g id="goal"></g>
+  <g transform="translate(${X('M')} ${Y('M')}) scale(${u})"><circle r="17" fill="var(--infra)" stroke="#fff" stroke-width="2.5"/><path d="M0 -6L-7 11M0 -6L7 11M-4.5 5H4.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cy="-7" r="2.6" fill="#fff"/><path d="M-6 -11a7 7 0 0 0 0 8M6 -11a7 7 0 0 1 0 8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+  ${['A','B','C','D'].map(n=>`<g transform="translate(${X(n)} ${Y(n)}) scale(${u})"><circle r="18" fill="var(--infra)" stroke="#fff" stroke-width="2.5"/><path d="M-11 0H11M0 -11V11M-11 0l4 -3.6M-11 0l4 3.6M11 0l-4 -3.6M11 0l-4 3.6M0 -11l-3.6 4M0 -11l3.6 4M0 11l-3.6 -4M0 11l3.6 -4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></g>${pill('Router',X(n),Y(n)+22*u,'var(--infra)')}`).join('')}
+  ${phone(X('L'),Y('L'),hasPhoto)}${phone(X('P'),Y('P'))}${server(X('S'),Y('S'),'S')}${server(X('E'),Y('E'),'E')}${server(X('T'),Y('T'),'T')}
+  ${Object.keys(place).map(n=>pill(place[n],X(n),tall&&!'LT'.includes(n)?Y(n)-57*u:Y(n)+34*u,'#10202f')).join('')}
+  ${pill('Funkmast',X('M')+(tall?34*u:0),Y('M')+22*u,'var(--infra)')}
+  ${pill('Funk',(X('L')+X('M'))/2,Y('L')-36*u,'var(--infra)')}
+  ${pill('WLAN',(X('D')+X('P'))/2+(tall?38*u:0),(Y('D')+Y('P'))/2-(tall?-3:36)*u,'var(--infra)')}
+  ${pill('Kabel',(X('M')+X('A'))/2+(tall?46*u:0),(Y('M')+Y('A'))/2-(tall?2:36)*u,'var(--infra)')}
+  <g id="tr"></g>${Array.from({length:11},(_,i)=>`<g id="t${i}"></g>`).join('')}<g id="op"></g>`;
+  if(job&&!['order','done','talk'].includes(phase)){
+    const g=job.goal,back=phase==='back'||phase==='ring',n=back?job.back:g;
+    $('goal').innerHTML=`<circle cx="${X(n)}" cy="${Y(n)}" r="${42*u}" fill="#fff" fill-opacity=".75" stroke="#10202f" stroke-width="${3*u}" stroke-dasharray="${8*u} ${5*u}"/>`;
+  }
+  if(phase==='route'&&opts.length)$('op').innerHTML=opts.map((n,i)=>{
+    if(cut&&isCut(at,n))return '';
+    const p=pt(at,n,isRouter(n)||n==='T'&&!G.tall?.6:.52),off=tried.has(n);
+    return `<g class="opt" data-n="${n}" opacity="${off?.45:1}"><circle cx="${p.x}" cy="${p.y}" r="${21*u}" fill="#fff" stroke="#10202f" stroke-width="${3.5*u}"/><text x="${p.x}" y="${p.y+7.5*u}" text-anchor="middle" font-size="${21*u}" fill="#10202f">${'AB'[i]||'C'}</text></g>`}).join('');
+  if(cut&&job&&job.cut){const p=pt('A','C',.6),r=8*u;$('op').innerHTML+=`<circle cx="${p.x}" cy="${p.y}" r="${19*u}" fill="#10202f" stroke="#fff" stroke-width="${3*u}"/><path d="M${p.x-r} ${p.y-r}L${p.x+r} ${p.y+r}M${p.x+r} ${p.y-r}L${p.x-r} ${p.y+r}" stroke="#fff" stroke-width="${4*u}" stroke-linecap="round"/>`}
+  move();
+  if(phase==='order'&&done.size===3)parade();
+};
+
+/* Fahren */
+const ride=(a,b,t0,t1)=>new Promise(res=>{
+  const my=token,D=Math.max(650,elen(a,b)*Math.abs(t1-t0)/G.u*5.5),st=performance.now();
+  if(still.matches){cur={a,b,t:t1};move();res();return}
+  const f=now=>{
+    if(my!==token)return;
+    const p=Math.min(1,Math.max(0,(now-st)/D)),e=p<.5?2*p*p:1-2*((1-p)**2);
+    cur={a,b,t:t0+(t1-t0)*e};
+    if(G.W&&s.clientWidth)move();
+    if(p<1)requestAnimationFrame(f);else res();
+  };
+  requestAnimationFrame(f);
+});
+const atRouter=(n,from)=>{
+  at=n;prev=from;tried=new Set();note='';phase='route';
+  opts=nb(n).filter(x=>x!==from&&x!=='M').sort((p,q)=>N[p][1]-N[q][1]);
+  if(cut)opts.forEach(x=>{if(isCut(n,x))tried.add(x)});
+  draw();panel();
+};
+const shortest=(a,b)=>{const q=[[a]];for(const p of q){const l=p[p.length-1];if(l===b)return p;nb(l).forEach(n=>{if(!p.includes(n))q.push([...p,n])})}return[a]};
+const leave=async()=>{
+  phase='go';draw();panel();
+  await ride('L','M',cur.t,1);await ride('M','A',0,1);atRouter('A','M');
+};
+const choose=async n=>{
+  if(phase!=='route'||tried.has(n))return;
+  if(isCut(at,n)){cut=true;tried.add(n);note='Dieses Kabel ist unterbrochen. Findest du einen anderen Weg?';draw();panel();return}
+  if(!isRouter(n)&&n!==job.goal){tried.add(n);note=`Dieser Weg führt ${toName[n]}. ${job.wrong}`;draw();panel();return}
+  const from=at;first=false;phase='go';note='';draw();panel();
+  await ride(from,n,0,stopAt(from,n));
+  if(isRouter(n))atRouter(n,from);
+  else{prev=from;if(job.back){phase='server';draw();panel()}else finish()}
+};
+/* Punkt auf einem ganzen Weg, f von 0 bis 1 */
+const along=(w,f)=>{
+  const seg=w.slice(1).map((n,x)=>elen(w[x],n)),end=seg.length-1,a=(1-stopAt(w[1],w[0]))*seg[0];
+  const len=seg.reduce((p,q)=>p+q,0)-a-(1-stopAt(w[end],w[end+1]))*seg[end];
+  let r=a+f*len,x=0;while(x<end&&r>seg[x]){r-=seg[x];x++}
+  return {a:w[x],b:w[x+1],t:Math.min(1,r/seg[x]),len};
+};
+/* Das Foto fährt in vier Paketen auf zwei verschiedenen Wegen */
+const routes=['SBAML','SBDCAML','SBAML','SBDCAML'].map(r=>[...r]);
+const convoy=()=>new Promise(res=>{
+  if(still.matches){res();return}
+  const my=token,st=performance.now(),dirs=[-1,-1,-1,-1],D=routes.map(w=>along(w,0).len/G.u*5.5),gone=new Set();
+  const f=now=>{
+    if(my!==token)return;
+    routes.forEach((w,i)=>{
+      if(gone.has(i))return;
+      const q=(now-st-i*900)/D[i];
+      if(q<0)return;
+      if(q>=1){gone.add(i);$('t'+i).innerHTML='';$('t'+i).dataset.k='';got.add(i);parts();return}
+      if(!s.clientWidth)return;
+      const c=along(w,q),p=pt(c.a,c.b,c.t),n=pt(c.a,c.b,Math.min(1,c.t+.03));
+      if(Math.abs(n.x-p.x)>Math.abs(n.y-p.y)*.25&&n.x!==p.x)dirs[i]=n.x>p.x?1:-1;
+      setTruck('t'+i,p,dirs[i],String(i+1),'p'+i,.76);
+    });
+    if(gone.size<4)requestAnimationFrame(f);else setTimeout(()=>{if(my===token)res()},900);
+  };
+  requestAnimationFrame(f);
+});
+let got=new Set();
+const parts=()=>{const e=$('parts');if(e)e.innerHTML=[0,1,2,3].map(i=>`<div>${got.has(i)?photo(0,0,'100%','100%',part(i)).replace('<svg x="0" y="0"','<svg'):i+1}</div>`).join('')};
+const home=async()=>{
+  if(job.k==='foto'){got=new Set();cur=null;phase='back';draw();panel();await convoy();hasPhoto=true;finish();return}
+
+  phase='back';draw();panel();
+  const p=shortest(job.goal,job.back);
+  for(let i=0;i<p.length-1;i++)await ride(p[i],p[i+1],i?0:1-stopAt(p[1],p[0]),stopAt(p[i],p[i+1]));
+  if(job.k==='anruf'){phase='ring';draw();panel()}else finish();
+};
+const talk=async()=>{
+  phase='talk';cur=null;draw();panel();
+  await once([trip('LMACDP','voice','Telefonie',0),trip('PDBAML','voice','Telefonie',0)]);finish();
+};
+const finish=()=>{done.add(job.k);phase='done';if(job.k!=='mail')cur=null;draw();panel()};
+const toOrders=()=>{token++;phase='order';job=null;cur=null;note='';draw();panel()};
+
+/* Mehrere Fahrten gleichzeitig: s = Start, d = Dauer in Millisekunden */
+const trip=(w,load,name,s,z=1)=>{w=[...w];return {w,load,name,s,z,d:along(w,0).len/G.u*5.5,dir:w[0]==='L'?1:-1}};
+const frame=(list,t,base=0)=>list.forEach((r,k)=>{
+  const i=base+k,g=$('t'+i),q=(t-r.s)/r.d;if(!g)return;
+  if(q<0||q>1){if(g.dataset.k){g.innerHTML='';g.dataset.k=''}return}
+  const c=along(r.w,q),p=pt(c.a,c.b,c.t),n=pt(c.a,c.b,Math.min(1,c.t+.03));
+  if(Math.abs(n.x-p.x)>Math.abs(n.y-p.y)*.25&&n.x!==p.x)r.dir=n.x>p.x?1:-1;
+  setTruck('t'+i,{x:p.x,y:p.y+r.dir*8*G.u},r.dir,r.name,r.load,r.z);
+});
+const ends=list=>Math.max(...list.map(r=>r.s+r.d));
+const once=list=>new Promise(res=>{
+  if(still.matches){res();return}
+  const my=token,st=performance.now(),end=ends(list);
+  const f=now=>{if(my!==token)return;if(s.clientWidth)frame(list,now-st);if(now-st<end+500)requestAnimationFrame(f);else res()};
+  requestAnimationFrame(f);
+});
+/* Am Schluss: jeder Dienst fährt seine ganze Reise immer wieder, hin und zurück */
+const schedule=()=>{
+  const a=trip('LMABS','ask','WWW',0),m=trip('LMACE','mail','E-Mail',0),c=trip('LMACT','call','Telefonie',0);
+  const r=trip('TCDP','call','Telefonie',c.d+300),v=r.s+r.d+300;
+  return [
+    {off:0,list:[a,...routes.map((w,i)=>trip(w,'p'+i,String(i+1),a.d+300+i*900,.76))]},
+    {off:2400,list:[m,trip('ECDP','mail','E-Mail',m.d+600)]},
+    {off:4800,list:[c,r,trip('LMACDP','voice','Telefonie',v),trip('PDBAML','voice','Telefonie',v)]}];
+};
+const all=(sets,t)=>{let base=0;sets.forEach(g=>{if(t>=g.off)frame(g.list,(t-g.off)%(ends(g.list)+600),base);base+=g.list.length})};
+let looping=false;
+const parade=()=>{
+  if(still.matches){all(schedule(),6200);return}
+  if(looping)return;
+  looping=true;
+  const sets=schedule(),st=performance.now();
+  const f=now=>{if(phase!=='order'||done.size<3){looping=false;return}if(s.clientWidth)all(sets,Math.max(0,now-st));requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+};
+
+/* Aktueller Schritt */
+const panel=(focus=true)=>{
+  const n=done.size,prog=`<p class="prog">${jobs.map((_,i)=>`<i class="${i<n?'d':''}"></i>`).join('')}<span>${n} von 3 Fahrten</span></p>`;
+  let h='';
+  if(phase==='order'){
+    const all=n===3;
+    h=`${n?prog:''}<h2 tabindex="-1">${all?'Alle drei Dienste sind unterwegs':'Was will Lisa tun?'}</h2><p>${all?'Achte auf den Hinweg und den Rückweg. Was ist bei allen Diensten gleich? Was ist anders? Besprecht es zu zweit.':n?'Wähle den nächsten Auftrag.':'Lisa ist in den Ferien am See. Wähle einen Auftrag und bring die Daten ans Ziel.'}</p>`;
+    h+=all?'<div class="b"><button class="main" data-a="quiz">Weiter zu «Prüfen (einfach)»</button><button data-a="reset">Von vorn beginnen</button></div>'
+      :`<div class="b">${jobs.map((j,i)=>`<button data-a="job" data-v="${i}" ${done.has(j.k)?'disabled':''}>${j.btn}${done.has(j.k)?' (erledigt)':''}</button>`).join('')}</div>`;
+  }
+  if(phase==='service')h=`<h2 tabindex="-1">Welcher Internetdienst ist zuständig?</h2><p>${job.btn}: Welche «Transportfirma» braucht es dafür?</p><div class="b row">${services.map(v=>`<button data-a="serv" data-v="${v}" ${tried.has(v)?'disabled':''}>${v}</button>`).join('')}</div>${note?`<p class="note">${note}</p>`:''}`;
+  if(phase==='ready')h=`<h2 tabindex="-1">Zuerst per Funk</h2><p>${job.yes}</p><p>Lisas Handy hat kein Kabel. Darum gehen die Daten zuerst per Funk zum Funkmast.</p><div class="b"><button class="main" data-a="leave">Losfahren</button></div>`;
+  if(phase==='go')h=`<h2 tabindex="-1">Unterwegs</h2><p>Die Daten fahren ${job.to}.</p>`;
+  if(phase==='route')h=`<h2 tabindex="-1">Du bist der Router</h2><p>${first?'Ein Router ist wie eine Kreuzung mit Wegweiser. Er schickt die Daten weiter. ':''}Welcher Weg führt ${job.to}?</p><div class="b row">${opts.map((o,i)=>`<button data-a="way" data-v="${o}" ${tried.has(o)?'disabled':''}>Weg ${'AB'[i]||'C'}</button>`).join('')}</div>${note?`<p class="note">${note}</p>`:''}`;
+  if(phase==='server')h=`<h2 tabindex="-1">${job.h}</h2><p>${job.t}</p><div class="b"><button class="main" data-a="home">${job.b}</button></div>`;
+  if(phase==='back')h=`<h2 tabindex="-1">${job.bh}</h2><p>${job.bt}</p>${job.k==='foto'?'<div class="shot parts" id="parts"></div><p>Auf Lisas Handy kommen sie wieder zusammen.</p>':''}`;
+  if(phase==='ring')h='<h2 tabindex="-1">Es klingelt bei Emma</h2><p>Emma ist zu Hause. Ihr Handy ist per WLAN mit dem Router verbunden. Auch das ist Funk.</p><div class="b"><button class="main" data-a="talk">Emma nimmt ab</button></div>';
+  if(phase==='talk')h='<h2 tabindex="-1">Das Gespräch läuft</h2><p>Die Stimmen werden in Daten umgewandelt. Sie fahren gleichzeitig in beide Richtungen.</p>';
+  if(phase==='done')h=`${prog}<h2 tabindex="-1">${job.dh}</h2>${job.k==='foto'?`<div class="shot">${photo(0,0,'100%','100%')}</div>`:''}<p>${cut&&job.cut?'Ein Kabel war unterbrochen, aber es gab einen anderen Weg. ':''}${job.dt}</p><div class="b"><button class="main" data-a="orders">${n===3?'Alle Dienste zusammen ansehen':'Nächster Auftrag'}</button></div>`;
+  $('panel').innerHTML=h;parts();
+  if(focus){$('panel').querySelector('h2').focus({preventScroll:true});if(s.getBoundingClientRect().top<-20)s.parentNode.scrollIntoView({block:'start'})}
+};
+$('panel').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const v=b.dataset.v;
+  ({job(){token++;job=jobs[+v];cut=false;phase='service';tried=new Set();note='';cur=null;load=job.load;if(job.k==='foto')hasPhoto=false;draw();panel()},
+    serv(){if(v===job.name){phase='ready';note='';dir=1;cur={a:'L',b:'M',t:1-stopAt('M','L')};draw()}else{tried.add(v);note=job.no[v]}panel()},
+    leave,way(){choose(v)},home,talk,orders:toOrders,
+    quiz(){location.hash='pruefen'},
+    reset(){done=new Set();hasPhoto=false;first=true;toOrders()}})[b.dataset.a]();
+};
+s.addEventListener('click',e=>{const g=e.target.closest('.opt');if(g)choose(g.dataset.n)});
+const ro=new ResizeObserver(()=>draw());ro.observe(s);
+panel(false);
+
+/* Prüfen */
+const terms=[['Infrastruktur','infra'],['Daten','data'],['Internetdienst','serv']];
+const sortHint='Überlege: Ist es der Weg, die Ladung oder die Transportfirma?';
+const Q=[
+ {q:'Router',s:0,r:'Ein Router leitet Daten weiter, wie eine Kreuzung mit Wegweiser.'},
+ {q:'WWW',s:2,r:'Das WWW transportiert Webseiten.'},
+ {q:'Emmas Foto',s:1,r:'Das Foto wird transportiert. Es ist die Ladung.'},
+ {q:'Funkmast',s:0,r:'Auch der Funkmast gehört zum Netz, auf dem die Daten unterwegs sind.'},
+ {q:'Lisas Stimme bei einem Anruf übers Internet',s:1,r:'Die Stimme wird in Daten umgewandelt und transportiert.'},
+ {q:'Lisa schaut auf der Webseite der Schule den Ferienplan an. Welcher Dienst ist zuständig?',o:['E-Mail','Telefonie','WWW'],s:2,h:'Achte darauf, was Lisa öffnet.',r:'Für Webseiten ist das WWW zuständig.'},
+ {q:'Ein Kabel zwischen zwei Routern ist kaputt. Was passiert mit den Daten?',o:['Das ganze Internet steht still.','Sie nehmen wenn möglich einen anderen Weg.','Nur E-Mails kommen noch an.'],s:1,h:'Denk an die Karte. Wie sind die Router verbunden?',r:'In einem Netz gibt es meistens mehrere Wege.'},
+ {q:'Die Pakete eines Fotos kommen nicht der Reihe nach an. Was passiert?',o:['Das Foto ist verloren.','Nur das erste Paket wird angezeigt.','Das Handy setzt sie richtig zusammen.'],s:2,h:'Denk an die vier kleinen Lastwagen.',r:'Jedes Paket hat eine Nummer. So ist klar, wohin es gehört.'},
+ {q:'Das WWW fällt aus. Kabel und Router funktionieren noch. Was geht trotzdem?',o:['Emma übers Internet anrufen','Webseiten anschauen','Gar nichts'],s:0,h:'Überlege, wofür das WWW zuständig ist und wofür nicht.',r:'Die Internettelefonie ist ein eigener Dienst. Sie braucht das WWW nicht.'}];
+let list=Q.map((_,i)=>i),qi=0,res=[],miss=new Set(),solved=false;
+const quiz=(focus=true)=>{
+  const z=$('quiz'),bar=`<div class="bar" aria-hidden="true">${list.map((_,i)=>`<i class="${res[i]||(i===qi?'now':'')}"></i>`).join('')}</div>`;
+  if(qi>=list.length){
+    const ok=res.filter(x=>x==='ok').length,late=list.filter((_,i)=>res[i]==='late');
+    z.innerHTML=`<h2 tabindex="-1">${ok} von ${list.length} beim ersten Versuch richtig</h2>${bar}${late.length?`<p>Das schaust du dir am besten nochmals an:</p><ul class="todo">${late.map(i=>`<li><b>${Q[i].q}</b> ${Q[i].o?'':'gehört zu: '+terms[Q[i].s][0]+'. '}${Q[i].r}</li>`).join('')}</ul>`:'<p style="margin-bottom:1.2rem">Stark. Jetzt kannst du die Begriffe selbst erklären.</p>'}<div class="row"><button class="main" data-a="go">Weiter zu «Erklären (erhöht)»</button>${late.length?'<button data-a="late">Diese Fragen nochmals üben</button>':''}<button data-a="all">Alles nochmals</button></div>`;
+  }else{
+    const q=Q[list[qi]],o=q.o||terms.map(t=>t[0]);
+    z.innerHTML=`<h2 tabindex="-1">Frage ${qi+1} von ${list.length}</h2>${bar}<p class="ask">${q.o?q.q:`Wozu gehört das? «${q.q}»`}</p><div class="ans">${o.map((t,i)=>`<button data-o="${i}" class="${miss.has(i)?'no':(q.o?'':terms[i][1])+(solved&&i===q.s?' yes':'')}" ${solved||miss.has(i)?'disabled':''}>${t}</button>`).join('')}</div><div class="fb" role="status">${solved?`<p class="note">Richtig. ${q.r}</p>`:miss.size?`<p class="note">Noch nicht. ${q.h||sortHint}</p>`:''}</div>${solved?`<div class="row"><button class="main" data-a="next">${qi+1<list.length?'Nächste Frage':'Ergebnis ansehen'}</button></div>`:''}`;
+  }
+  if(focus)(z.querySelector('[data-a=next]')||z.querySelector('h2')).focus({preventScroll:true});
+};
+const restart=l=>{list=l;qi=0;res=[];miss=new Set();solved=false;quiz()};
+$('quiz').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o){const i=+b.dataset.o;if(i===Q[list[qi]].s){solved=true;res[qi]=miss.size?'late':'ok'}else miss.add(i);quiz();return}
+  ({next(){qi++;miss=new Set();solved=false;quiz()},go(){location.hash='erklaeren'},late(){restart(list.filter((_,i)=>res[i]==='late'))},all(){restart(Q.map((_,i)=>i))}})[b.dataset.a]();
+};
+quiz(false);
+
+/* Erklären */
+const T=[
+ ['infra','Infrastruktur','Was ist die Infrastruktur des Internets?','Die Infrastruktur ist wie …, weil …','Die Infrastruktur ist wie ein Strassennetz, weil alle Daten darauf unterwegs sind. Sie besteht zum Beispiel aus Kabeln, Routern und Funkmasten.'],
+ ['dienst','Internetdienst','Was ist ein Internetdienst?','Ein Internetdienst ist wie …, weil …','Ein Internetdienst ist wie eine Transportfirma, weil er Daten ans Ziel bringt. Für E-Mails, Webseiten und Anrufe gibt es verschiedene Dienste.'],
+ ['www','WWW','Was ist das WWW?','Das WWW ist … Es ist zuständig für …','Das WWW ist ein Internetdienst. Es ist zuständig für Webseiten, zum Beispiel wenn Lisa Likely im Browser öffnet.'],
+ ['gleich','Stimmt das?','Jemand sagt: «Internet und WWW sind dasselbe.» Was antwortest du?','Das stimmt / stimmt nicht, weil …','Das stimmt nicht. Das Internet ist das ganze Netz, also die Strassen. Das WWW ist nur einer der Dienste, die darauf unterwegs sind.']];
+const KEY='emmas-foto-antworten',MIN=8;
+let ans={},wi=0,open=new Set(),undo=null;
+try{const o=JSON.parse(localStorage.getItem(KEY))||{};T.forEach(t=>{if(typeof o[t[0]]==='string')ans[t[0]]=o[t[0]]})}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}};
+const count=k=>new Set((ans[k]||'').toLowerCase().match(/\p{L}{2,}/gu)||[]).size;
+const state=()=>{
+  const k=T[wi][0],left=MIN-count(k),c=$('cmp');
+  c.disabled=left>0;
+  c.textContent=left>0?`Vergleichen: noch ${left} ${left===1?'Wort':'Wörter'}`:open.has(k)?'Beispiel ausblenden':'Mit Beispiel vergleichen';
+  c.setAttribute('aria-expanded',open.has(k)&&left<=0);
+  $('ex').hidden=!(open.has(k)&&left<=0);
+  $('pick').innerHTML=T.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===wi}">${t[1]}<small>${count(t[0])>=MIN?'geschrieben':count(t[0])?'angefangen':'offen'}</small></button>`).join('');
+};
+const task=()=>{
+  const t=T[wi];$('wq').textContent=t[2];$('ws').textContent='Satzanfang: '+t[3];$('answer').value=ans[t[0]]||'';
+  $('ex').innerHTML='<p></p><p style="margin-top:.5rem;font-weight:700">Fehlt bei dir etwas? Ergänze deine Antwort.</p>';$('ex').firstChild.textContent=t[4];
+  $('nextw').hidden=wi===T.length-1;state();
+};
+$('answer').oninput=()=>{ans[T[wi][0]]=$('answer').value;undo=null;$('clear').textContent='Alle Antworten löschen';$('msg').textContent='';store();state()};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){wi=+b.dataset.i;task();$('pick').children[wi].focus()}};
+$('nextw').onclick=()=>{wi++;task();$('answer').focus()};
+$('cmp').onclick=()=>{const k=T[wi][0];if(open.has(k))open.delete(k);else open.add(k);state()};
+$('copy').onclick=async()=>{
+  if(!T.some(t=>(ans[t[0]]||'').trim())){$('msg').textContent='Du hast noch nichts geschrieben.';return}
+  const txt=T.map(t=>t[2]+'\n'+((ans[t[0]]||'').trim()||'(noch offen)')).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent='Kopiert. Füge den Text in dein Dokument ein.'}
+  catch(e){$('msg').textContent='Kopieren geht hier nicht. Markiere den Text von Hand.'}
+};
+$('clear').onclick=()=>{
+  if(undo){ans=undo;undo=null;$('msg').textContent='Die Antworten sind wieder da.'}else{undo=ans;ans={};open.clear();$('msg').textContent='Gelöscht.'}
+  $('clear').textContent=undo?'Rückgängig machen':'Alle Antworten löschen';store();task();
+};
+task();show();
+}
+</script>
+</body>
+</html>

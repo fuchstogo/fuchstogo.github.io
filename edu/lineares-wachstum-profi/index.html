@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineares Wachstum: Profi-Level</title>
+  <style>
+    :root {
+      --ink: #1d2b2e;
+      --muted: #5b6d70;
+      --accent: #0e7c7b;
+      --accent-dark: #0a5a59;
+      --green: #18794e;
+      --red: #c0392b;
+      --paper: #f6f3ec;
+      --line: #e3ddd0;
+      --coef: #d1495b;
+      --variable: #0e7c7b;
+      --constant: #c97b12;
+      --gold: #e0a33a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 38px 20px 32px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 20%, #f4a26140 0, transparent 38%),
+        linear-gradient(125deg, #0b3c40, #0e6b6a 60%, #2a9d8f);
+    }
+    .hero-inner, main { max-width: 1000px; margin: auto; }
+    .tag {
+      display: inline-block;
+      padding: 5px 11px;
+      border: 1px solid #f4a261;
+      border-radius: 999px;
+      background: #f4a26126;
+      font-size: 13px;
+    }
+    h1 { margin: 12px 0 5px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+    .hero p { max-width: 720px; margin: 10px 0 0; color: #e3f4f1; }
+    main { padding: 20px 16px 48px; }
+    section {
+      margin: 16px 0;
+      padding: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 5px 18px #1d2b2e0a;
+    }
+    h2 { margin: 0 0 12px; font-size: 23px; }
+    h3 { margin: 18px 0 8px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .formula {
+      margin: 14px 0;
+      padding: 15px;
+      text-align: center;
+      border-radius: 13px;
+      background: #eef6f4;
+      font-size: clamp(23px, 4vw, 32px);
+      font-weight: 750;
+    }
+    .coef { color: var(--coef); }
+    .variable { color: var(--variable); }
+    .constant { color: var(--constant); }
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mini {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fdfcf9;
+    }
+    .mini strong { display: block; margin-bottom: 4px; }
+    .tip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fdf1e0;
+      color: #6b4612;
+    }
+    .scenario {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: #eaf5f3;
+    }
+    .equation-fill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+      padding: 14px 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fdfcf9;
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+    }
+    input.num {
+      width: 110px;
+      padding: 9px 10px;
+      border: 1px solid #c9c2b2;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    .equation-fill input.num {
+      width: 100px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .task-list { display: grid; gap: 10px; margin: 14px 0; }
+    .task-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .task-row input.num { width: 120px; }
+    .task-row .status { margin-left: auto; font-size: 14px; font-weight: 700; }
+    button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--accent);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent-dark); }
+    button.secondary { color: var(--ink); background: #e9e4d8; }
+    button.secondary:hover:not(:disabled) { background: #ddd6c6; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #7fd1c7;
+      outline-offset: 2px;
+    }
+    .feedback { min-height: 27px; margin: 10px 0 0; font-weight: 650; }
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .locked { opacity: .48; }
+    .level-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .level-pill {
+      padding: 6px 12px;
+      border: 1px solid #ddd6c6;
+      border-radius: 999px;
+      background: #f8f6f0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .level-pill.current { border-color: #8fcfc6; background: #e3f4f1; color: var(--accent-dark); }
+    .level-pill.done { border-color: #f0c27a; background: #fdf1e0; color: #8a5a10; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .collect-card {
+      position: relative;
+      min-height: 190px;
+      padding: 14px;
+      overflow: hidden;
+      border: 2px solid #ddd6c6;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #efece4, #faf9f5);
+      text-align: center;
+      color: #7d8a8c;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .collect-card.unlocked {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #fff3d6, #fff 60%, #e0f3ef);
+      color: var(--ink);
+      box-shadow: 0 7px 20px #c98a2a30;
+    }
+    .collect-card .figure {
+      display: flex;
+      height: 130px;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 2px 0 6px;
+      filter: grayscale(1) brightness(1.15);
+      opacity: .35;
+      transition: transform .2s, filter .2s, opacity .2s;
+    }
+    .collect-card .figure svg { display: block; overflow: visible; }
+    .collect-card.unlocked .figure { filter: none; opacity: 1; }
+    .collect-card.unlocked .figure svg {
+      animation: wobble 2.6s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+    .collect-card.unlocked:hover .figure { transform: translateY(-4px) scale(1.05); }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-2deg) scaleY(1); }
+      50% { transform: rotate(2deg) scaleY(1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .collect-card.unlocked .figure svg { animation: none; }
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button.link {
+      padding: 6px 4px;
+      color: var(--muted);
+      background: none;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: underline;
+    }
+    button.link:hover:not(:disabled) { background: none; color: var(--ink); }
+    .collect-card .name { font-size: 18px; font-weight: 800; }
+    .collect-card .subtitle { font-size: 13px; }
+    .lock-label { margin-top: 7px; font-size: 12px; font-weight: 750; letter-spacing: .06em; }
+    .collect-card.unlocked .lock-label { color: #9b6a00; }
+    .collect-card.just-unlocked { animation: cardReveal 1s cubic-bezier(.2,.8,.3,1.15); z-index: 1; }
+    .collect-card.just-unlocked .figure svg { animation: figureJump .9s .35s ease-out both, wobble 2.6s 1.3s ease-in-out infinite; }
+    @keyframes cardReveal {
+      0% { transform: perspective(700px) rotateY(90deg) scale(.85); }
+      55% { transform: perspective(700px) rotateY(-12deg) scale(1.06); box-shadow: 0 0 0 8px #e0a33a55, 0 0 45px #2a9d8faa; }
+      100% { transform: none; }
+    }
+    @keyframes figureJump {
+      0% { transform: translateY(30px) scale(.4); opacity: 0; }
+      60% { transform: translateY(-14px) scale(1.12); opacity: 1; }
+      100% { transform: none; }
+    }
+    .burst {
+      position: absolute; left: 50%; top: 42%;
+      width: var(--s); height: var(--s);
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+      pointer-events: none;
+      opacity: 0;
+      animation: burst 1.1s var(--d) ease-out forwards;
+    }
+    @keyframes burst {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; }
+    }
+    .finale {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, #0e5f5ef2, #071c1ffc 70%);
+      animation: fadeIn .5s ease-out;
+    }
+    .finale[hidden] { display: none; }
+    .finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .finale-box { position: relative; max-width: 560px; text-align: center; color: #fff; }
+    .finale-figs { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .finale-figs .side { opacity: 0; animation: sideIn .7s ease-out forwards; }
+    .finale-figs .side.l { animation-delay: 1.2s; }
+    .finale-figs .side.r { animation-delay: 1.45s; }
+    .finale-figs .king { animation: kingIn 1.3s cubic-bezier(.2,.9,.3,1.2) both, kingGlow 2.4s 1.3s ease-in-out infinite; transform-origin: 50% 100%; }
+    .finale h2 { margin: 6px 0; font-size: clamp(28px, 6vw, 42px); color: #ffd36b; text-shadow: 0 0 18px #f4a261; opacity: 0; animation: textIn .7s 1.6s ease-out forwards; }
+    .finale p { margin: 0 0 18px; color: #e3f4f1; font-size: 18px; opacity: 0; animation: textIn .7s 1.9s ease-out forwards; }
+    .finale button { background: linear-gradient(135deg, #f4a261, #d1495b); font-size: 18px; padding: 12px 26px; opacity: 0; animation: textIn .6s 2.3s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes kingIn {
+      0% { transform: translateY(120px) scale(.1) rotate(-25deg); opacity: 0; }
+      55% { transform: translateY(-30px) scale(1.18) rotate(6deg); opacity: 1; }
+      75% { transform: translateY(6px) scale(.96) rotate(-2deg); }
+      100% { transform: none; }
+    }
+    @keyframes kingGlow {
+      0%, 100% { filter: drop-shadow(0 0 12px #ffb347); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 32px #2a9d8f); transform: scale(1.04); }
+    }
+    @keyframes sideIn { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes textIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .collect-card.just-unlocked, .collect-card.just-unlocked .figure svg, .burst,
+      .finale, .finale * { animation-duration: .01s !important; animation-delay: 0s !important; }
+    }
+    .confirm {
+      position: fixed; inset: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: #1d2b2e99;
+    }
+    .confirm[hidden] { display: none; }
+    .confirm-box {
+      max-width: 400px;
+      padding: 22px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 20px 50px #0004;
+    }
+    .confirm-box p { margin: 0 0 16px; font-weight: 600; }
+    button.danger { background: var(--red); }
+    button.danger:hover:not(:disabled) { background: #9e2f24; }
+    .graph-wrap { overflow-x: auto; padding: 8px 0 0; }
+    #graph {
+      display: block;
+      width: 100%;
+      min-width: 480px;
+      max-width: 760px;
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .graph-note {
+      max-width: 760px;
+      margin: 8px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer { padding: 0 16px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 650px) {
+      section { padding: 17px; }
+      .hero { padding-top: 30px; }
+      .explain-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .collect-card { min-height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="tag">Mathematik · 3. OS · Profi-Level</span>
+      <h1>Lineares Wachstum: Profi</h1>
+      <p>Jetzt mit Dezimalzahlen und grösseren Werten. Der Taschenrechner ist erlaubt. Ergänze die Funktionsgleichungen, berechne die Werte und sammle alle drei Karten.</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Kurz-Input: Funktionsgleichung mit Dezimalzahlen</h2>
+      <p>Auch mit krummen Zahlen gilt: Eine lineare Funktion beschreibt eine gleichmässige Veränderung. Ihr Graph ist eine Gerade.</p>
+      <div class="formula"><i>y</i> = <span class="coef">a</span> · <span class="variable">x</span> + <span class="constant">b</span></div>
+      <div class="explain-grid">
+        <div class="mini">
+          <strong><span class="coef">a</span> = Zunahme pro Einheit</strong>
+          <span class="muted">Zum Beispiel 0.27 CHF pro kWh oder 12.4 Liter pro Minute. Das ist die Steigung.</span>
+        </div>
+        <div class="mini">
+          <strong><span class="constant">b</span> = Startwert / Grundgebühr</strong>
+          <span class="muted">Der Wert bei <i>x</i> = 0. Im Graphen ist das der Schnittpunkt mit der y-Achse.</span>
+        </div>
+        <div class="mini">
+          <strong><span class="variable">x</span> darf krumm sein</strong>
+          <span class="muted">Auch 2.5 Stunden oder 137 kWh setzt du einfach in die Gleichung ein.</span>
+        </div>
+      </div>
+      <div class="tip"><strong>Beispiel:</strong> 12.50 CHF Grundgebühr und 0.27 CHF pro kWh. Bei 150 kWh: 0.27 · 150 + 12.50 = 53.00 CHF. Runde Ergebnisse auf 2 Dezimalstellen. Du kannst Punkt oder Komma verwenden.</div>
+    </section>
+
+    <section>
+      <h2 id="seriesHeading">Aufgabenserie 1 von 3</h2>
+      <div class="level-bar" id="levelBar" aria-label="Fortschritt durch drei Levels"></div>
+      <p class="muted">Eine Serie gilt als gelöst, wenn du beide Funktionsgleichungen ergänzt und jeweils alle drei Werte richtig berechnest.</p>
+    </section>
+
+    <section>
+      <h2>1. Alltagssituation</h2>
+      <div class="scenario" id="calcScenario"></div>
+      <div class="equation-fill" aria-label="Funktionsgleichung ergänzen">
+        <span><i>y</i> =</span>
+        <input class="num" id="calcA" type="text" inputmode="decimal" autocomplete="off" aria-label="Zunahme a">
+        <span>· <i>x</i> +</span>
+        <input class="num" id="calcB" type="text" inputmode="decimal" autocomplete="off" aria-label="Grundwert b">
+      </div>
+      <button id="checkCalcEquation">Funktionsgleichung prüfen</button>
+      <p class="feedback" id="calcEquationFeedback" aria-live="polite"></p>
+
+      <div id="calcTasks" class="locked">
+        <h3>Drei Werte berechnen</h3>
+        <p class="muted">Setze jeden x-Wert in die Funktionsgleichung ein. Runde auf 2 Dezimalstellen.</p>
+        <div class="task-list" id="calcTaskList"></div>
+        <button id="checkCalcTasks" disabled>Alle drei Antworten prüfen</button>
+        <p class="feedback" id="calcTasksFeedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Funktionsgleichung aus dem Graphen</h2>
+      <p>Lies den y-Achsenabschnitt und die Steigung am Graphen ab. Achtung: Die Steigung ist hier eine Dezimalzahl. Schau, um wie viel <i>y</i> steigt, wenn <i>x</i> um 2 zunimmt.</p>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 700 470" role="img" aria-label="Koordinatensystem mit feinem Raster und einer Geraden"></svg>
+      </div>
+      <p class="graph-note">Jede senkrechte Rasterlinie entspricht 1 x-Einheit. Die waagerechten Rasterlinien liegen in y-Schritten von 5, beschriftet ist jede zweite. Die Punkte auf der Geraden liegen genau auf Rasterlinien.</p>
+
+      <div class="equation-fill" aria-label="Funktionsgleichung des Graphen ergänzen">
+        <span><i>y</i> =</span>
+        <input class="num" id="graphA" type="text" inputmode="decimal" autocomplete="off" aria-label="Steigung a aus dem Graphen">
+        <span>· <i>x</i> +</span>
+        <input class="num" id="graphB" type="text" inputmode="decimal" autocomplete="off" aria-label="y-Achsenabschnitt b aus dem Graphen">
+      </div>
+      <button id="checkGraphEquation">Funktionsgleichung prüfen</button>
+      <p class="feedback" id="graphEquationFeedback" aria-live="polite"></p>
+
+      <div id="graphTasks" class="locked">
+        <h3>Drei Werte mit der Gleichung berechnen</h3>
+        <p class="muted">Einige x-Werte liegen ausserhalb des Graphen. Rechne deshalb mit der Funktionsgleichung.</p>
+        <div class="task-list" id="graphTaskList"></div>
+        <button id="checkGraphTasks" disabled>Alle drei Antworten prüfen</button>
+        <p class="feedback" id="graphTasksFeedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Deine Sammelkarten</h2>
+      <p class="muted">Schliesse eine ganze Aufgabenserie ab, um die passende Karte freizuschalten.</p>
+      <div class="cards" id="cards"></div>
+      <p class="feedback" id="seriesFeedback" aria-live="polite"></p>
+      <div class="actions">
+        <button class="secondary" id="newSeries" disabled>Neue Aufgaben erhalten</button>
+        <button class="link" id="resetProgress">Fortschritt zurücksetzen</button>
+      </div>
+      <p class="muted" id="newSeriesHint">Löse zuerst beide Aufgabentypen vollständig, um eine neue Serie freizuschalten.</p>
+    </section>
+  </main>
+
+  <footer>Übungsseite · Lineares Wachstum · Profi-Level</footer>
+
+  <div class="confirm" id="confirmReset" hidden role="dialog" aria-modal="true" aria-labelledby="confirmText">
+    <div class="confirm-box">
+      <p id="confirmText">Willst du wirklich alle Karten und Levels zurücksetzen?</p>
+      <div class="actions">
+        <button class="danger" id="confirmYes">Ja, zurücksetzen</button>
+        <button class="secondary" id="confirmNo">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
+    <canvas id="finaleCanvas"></canvas>
+    <div class="finale-box">
+      <div class="finale-figs" id="finaleFigs"></div>
+      <h2 id="finaleTitle">Foronox ist erwacht!</h2>
+      <p>Du hast alle drei Sammelkarten im Profi-Level gesammelt. Stark gerechnet!</p>
+      <button id="finaleClose">Weiter</button>
+    </div>
+  </div>
+
+  <script>
+    // Alltagssituationen mit Dezimalzahlen. xs = mögliche x-Werte für die Rechenaufgaben
+    const situations = [
+      { name: "Veloverleih", xName: "Stunden", yName: "CHF", money: true, a: 2.8, b: 4.5,
+        desc: "Der Veloverleih verlangt eine Grundgebühr von 4.50 CHF und zusätzlich 2.80 CHF pro Stunde.",
+        xs: [1.5, 2.5, 3, 4.5, 5.5, 6, 7.5, 8] },
+      { name: "Taxi", xName: "km", yName: "CHF", money: true, a: 3.2, b: 6.8,
+        desc: "Eine Taxifahrt kostet 6.80 CHF Grundtaxe und zusätzlich 3.20 CHF pro gefahrenem Kilometer.",
+        xs: [2.5, 4.3, 6.8, 7.5, 9.2, 12.6, 15.4, 18] },
+      { name: "Stromrechnung", xName: "kWh", yName: "CHF", money: true, a: 0.27, b: 12.5,
+        desc: "Das Elektrizitätswerk verrechnet pro Monat eine Grundgebühr von 12.50 CHF und 0.27 CHF pro verbrauchter Kilowattstunde (kWh).",
+        xs: [85, 120, 137, 150, 175, 210, 260, 315] },
+      { name: "Wasser im Becken", xName: "Minuten", yName: "Liter", a: 12.4, b: 35.5,
+        desc: "In einem Becken sind bereits 35.5 Liter Wasser. Pro Minute fliessen weitere 12.4 Liter hinein.",
+        xs: [2.5, 4, 6.5, 8, 9.5, 12, 15, 18] },
+      { name: "Sonnenblume", xName: "Wochen", yName: "cm", a: 1.8, b: 14.5,
+        desc: "Eine Sonnenblume ist beim Auspflanzen 14.5 cm hoch. Sie wächst gleichmässig um 1.8 cm pro Woche.",
+        xs: [3, 5, 7, 9, 11, 12.5, 15, 18] },
+      { name: "Druckerei", xName: "Flyer", yName: "CHF", money: true, a: 0.35, b: 18,
+        desc: "Die Druckerei verlangt 18.00 CHF für die Einrichtung und 0.35 CHF pro gedrucktem Flyer.",
+        xs: [40, 75, 120, 160, 250, 320, 450, 500] },
+      { name: "Daten im Ausland", xName: "GB", yName: "CHF", money: true, a: 6.95, b: 9.9,
+        desc: "Ein Reisepaket fürs Handy kostet 9.90 CHF Grundgebühr. Jedes verbrauchte GB kostet zusätzlich 6.95 CHF.",
+        xs: [0.5, 1.5, 2, 2.5, 3.5, 4, 5.5, 7] }
+    ];
+
+    // Graphen: Steigung mit Dezimalstelle, gut ablesbar über 2 x-Einheiten
+    const graphCombos = [];
+    [2.5, 7.5, 12.5].forEach(a => [5, 15, 25, 35].forEach(b => graphCombos.push({ a, b })));
+    const graphXsPool = [1.5, 3.5, 4.5, 7, 9, 11, 12.5, 14, 16.5, 20];
+
+    const fmt = n => String(Math.round(n * 100) / 100);
+    function parseNum(str) {
+      const s = String(str).trim().replace(/['’\s]/g, "").replace(",", ".");
+      if (s === "" || !/^-?\d*\.?\d+$/.test(s)) return NaN;
+      return Number(s);
+    }
+
+    // Sammelfiguren
+    function figureSvg(index, width, prefix = "fig") {
+      const id = prefix + index;
+      const h = Math.round(width * 140 / 120);
+      const grad = (outer1, outer2, inner1, inner2) => `
+        <defs>
+          <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${outer1}"/><stop offset="1" stop-color="${outer2}"/>
+          </linearGradient>
+          <linearGradient id="${id}i" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${inner1}"/><stop offset="1" stop-color="${inner2}"/>
+          </linearGradient>
+          <radialGradient id="${id}g"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        </defs>`;
+      const spark = (x, y, s, c) =>
+        `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="${c}"/>`;
+      const eye = (cx, cy, rx, ry, look) => `
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/>
+        <circle cx="${cx + look}" cy="${cy + 1}" r="${rx * 0.6}" fill="#2b1d1a"/>
+        <circle cx="${cx + look + rx * 0.25}" cy="${cy - ry * 0.3}" r="${rx * 0.22}" fill="#fff"/>`;
+
+      let body = "";
+      if (index === 0) {
+        body = `${grad("#ffb347", "#ff6a2b", "#fff3a8", "#ffc94a")}
+          <circle cx="60" cy="92" r="44" fill="url(#${id}g)"/>
+          <path d="M60 30 C70 48 88 62 88 88 C88 110 75 122 60 122 C45 122 32 110 32 88 C32 72 42 64 50 52 C52 60 56 62 58 58 C60 50 58 40 60 30 Z" fill="url(#${id}o)"/>
+          <path d="M60 66 C66 76 76 84 76 98 C76 110 69 116 60 116 C51 116 44 110 44 98 C44 86 54 78 60 66 Z" fill="url(#${id}i)"/>
+          ${eye(51, 92, 7, 8.5, 1)}${eye(69, 92, 7, 8.5, 1)}
+          <ellipse cx="60" cy="106" rx="3.2" ry="3.8" fill="#7a2b17"/>
+          <circle cx="43" cy="102" r="4" fill="#ff7a6b" opacity=".55"/>
+          <circle cx="77" cy="102" r="4" fill="#ff7a6b" opacity=".55"/>
+          ${spark(24, 58, 6, "#ffc94a")}${spark(98, 48, 5, "#ff9a3c")}${spark(102, 92, 3.5, "#ffc94a")}`;
+      } else if (index === 1) {
+        body = `${grad("#ff9b3d", "#e8452a", "#fff1a0", "#ffb53b")}
+          <circle cx="60" cy="88" r="52" fill="url(#${id}g)"/>
+          <ellipse cx="47" cy="128" rx="9" ry="5" fill="#c4361f"/>
+          <ellipse cx="73" cy="128" rx="9" ry="5" fill="#c4361f"/>
+          <path d="M27 90 Q12 82 12 66" fill="none" stroke="#e8452a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="12" cy="63" r="5.5" fill="#ff9b3d"/>
+          <path d="M93 96 Q106 100 110 112" fill="none" stroke="#e8452a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="114" r="5.5" fill="#ff9b3d"/>
+          <path d="M60 12 C66 32 78 38 80 20 C94 42 100 64 98 86 C96 112 80 126 60 126 C40 126 24 112 22 86 C20 64 32 48 42 32 C44 44 50 48 54 40 C58 32 58 22 60 12 Z" fill="url(#${id}o)"/>
+          <path d="M60 52 C66 66 80 74 80 94 C80 110 71 120 60 120 C49 120 40 110 40 94 C40 78 54 68 60 52 Z" fill="url(#${id}i)"/>
+          ${eye(50, 84, 6.5, 8, 1.5)}${eye(70, 84, 6.5, 8, 1.5)}
+          <path d="M49 100 Q60 112 71 100" fill="#7a2b17"/>
+          <path d="M53 104 Q60 109 67 104" fill="#ff7a6b"/>
+          <circle cx="41" cy="96" r="4.5" fill="#ff6b5b" opacity=".5"/>
+          <circle cx="79" cy="96" r="4.5" fill="#ff6b5b" opacity=".5"/>
+          ${spark(102, 30, 6, "#ffc94a")}${spark(18, 30, 4.5, "#ff9a3c")}`;
+      } else {
+        body = `${grad("#ff7a3a", "#a8243f", "#fff7c2", "#ff9f2e")}
+          <circle cx="60" cy="80" r="62" fill="url(#${id}g)"/>
+          <ellipse cx="44" cy="134" rx="12" ry="6" fill="#7e1a33"/>
+          <ellipse cx="76" cy="134" rx="12" ry="6" fill="#7e1a33"/>
+          <path d="M16 98 Q0 88 6 70" fill="none" stroke="#a8243f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="7" cy="66" r="8" fill="#ff7a3a"/>
+          <path d="M104 98 Q120 88 114 70" fill="none" stroke="#a8243f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="113" cy="66" r="8" fill="#ff7a3a"/>
+          <path d="M60 2 C66 20 74 28 80 14 C84 28 92 32 100 18 C112 44 116 70 112 92 C108 118 88 134 60 134 C32 134 12 118 8 92 C4 70 8 44 20 18 C28 32 36 28 40 14 C46 28 54 20 60 2 Z" fill="url(#${id}o)"/>
+          <path d="M60 40 C68 56 88 64 88 90 C88 112 76 126 60 126 C44 126 32 112 32 90 C32 64 52 56 60 40 Z" fill="url(#${id}i)"/>
+          <path d="M39 73 Q46 66 55 70" fill="none" stroke="#4a1020" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M81 73 Q74 66 65 70" fill="none" stroke="#4a1020" stroke-width="4.5" stroke-linecap="round"/>
+          ${eye(47, 88, 7, 8.5, 1)}${eye(73, 88, 7, 8.5, -1)}
+          <path d="M42 102 Q60 122 78 102 Z" fill="#5a1424"/>
+          <path d="M46 104 L74 104 L72 108 L48 108 Z" fill="#fff"/>
+          ${spark(110, 34, 7, "#ffd36b")}${spark(10, 38, 6, "#ffd36b")}${spark(60, -6, 5, "#fff3a8")}`;
+      }
+      return `<svg width="${width}" height="${h}" viewBox="0 0 120 140" aria-hidden="true">${body}</svg>`;
+    }
+
+    const cardInfo = [
+      { name: "Funkso", subtitle: "Der kleine Funke", width: 72 },
+      { name: "Flammori", subtitle: "Die fröhliche Flamme", width: 94 },
+      { name: "Foronox", subtitle: "Der Flammenkönig", width: 112 }
+    ];
+
+    // Eigener Speicher, unabhängig von der Grundversion
+    const STORAGE_KEY = "linwachstum-profi-v1";
+    let seriesNumber = 1;
+    let unlocked = [false, false, false];
+    let usedSituations = [];
+    let usedGraphs = [];
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s && Array.isArray(s.unlocked) && s.unlocked.length === 3) {
+          seriesNumber = Math.min(3, Math.max(1, s.seriesNumber || 1));
+          unlocked = s.unlocked.map(Boolean);
+          usedSituations = Array.isArray(s.usedSituations) ? s.usedSituations : [];
+          usedGraphs = Array.isArray(s.usedGraphs) ? s.usedGraphs : [];
+        }
+      } catch (e) { /* kein Speicher verfügbar */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ seriesNumber, unlocked, usedSituations, usedGraphs }));
+      } catch (e) { /* kein Speicher verfügbar */ }
+    }
+
+    let calcData, graphData;
+    let calcXs = [], graphXs = [];
+    let calcEquationDone = false, graphEquationDone = false;
+    let calcTasksDone = false, graphTasksDone = false;
+
+    function shuffle(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function pickUnused(list, used) {
+      let free = list.map((_, i) => i).filter(i => !used.includes(i));
+      if (free.length === 0) { used.length = 0; free = list.map((_, i) => i); }
+      const i = free[Math.floor(Math.random() * free.length)];
+      used.push(i);
+      return list[i];
+    }
+
+    function renderProgress(justIndex = -1) {
+      document.getElementById("seriesHeading").textContent = `Aufgabenserie ${seriesNumber} von 3`;
+      document.getElementById("levelBar").innerHTML = [1, 2, 3].map(n => {
+        const state = unlocked[n - 1] ? "done" : (n === seriesNumber ? "current" : "");
+        const label = unlocked[n - 1] ? `✓ Level ${n}` : `Level ${n}`;
+        return `<span class="level-pill ${state}">${label}</span>`;
+      }).join("");
+
+      document.getElementById("cards").innerHTML = cardInfo.map((card, i) => `
+        <div class="collect-card ${unlocked[i] ? "unlocked" : ""}${i === justIndex ? " just-unlocked" : ""}">
+          ${i === justIndex ? burstHtml(i === 2 ? 26 : 16) : ""}
+          <div class="figure">${figureSvg(i, card.width)}</div>
+          <div class="name">${card.name}</div>
+          <div class="subtitle">${card.subtitle}</div>
+          <div class="lock-label">${unlocked[i] ? "KARTE FREIGESCHALTET" : "NOCH GESPERRT"}</div>
+        </div>
+      `).join("");
+    }
+
+    function burstHtml(count) {
+      const colors = ["#ffd36b", "#f4a261", "#2a9d8f", "#fff3a8", "#d1495b"];
+      let html = "";
+      for (let k = 0; k < count; k++) {
+        const angle = (k / count) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 70 + Math.random() * 70;
+        html += `<span class="burst" style="--dx:${Math.round(Math.cos(angle) * dist)}px;--dy:${Math.round(Math.sin(angle) * dist)}px;--s:${6 + Math.round(Math.random() * 7)}px;--c:${colors[k % colors.length]};--d:${(0.25 + Math.random() * 0.25).toFixed(2)}s"></span>`;
+      }
+      return html;
+    }
+
+    let finaleRunning = false;
+    function showFinale() {
+      const finale = document.getElementById("finale");
+      document.getElementById("finaleFigs").innerHTML =
+        `<div class="side l">${figureSvg(0, 70, "fin")}</div>` +
+        `<div class="king">${figureSvg(2, 190, "fin")}</div>` +
+        `<div class="side r">${figureSvg(1, 90, "fin")}</div>`;
+      finale.hidden = false;
+      document.getElementById("finaleClose").focus();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) startParticles();
+    }
+
+    function closeFinale() {
+      document.getElementById("finale").hidden = true;
+      finaleRunning = false;
+      document.getElementById("cards").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function startParticles() {
+      const canvas = document.getElementById("finaleCanvas");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const resize = () => {
+        canvas.width = innerWidth * dpr;
+        canvas.height = innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      const colors = ["#ffd36b", "#f4a261", "#d1495b", "#fff3a8", "#2a9d8f", "#7fd1c7", "#e9c46a"];
+      const parts = [];
+      const confetti = (x, y, n) => {
+        for (let k = 0; k < n; k++) {
+          const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+          parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, g: 0.18, size: 5 + Math.random() * 6,
+            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, color: colors[k % colors.length], life: 160, type: "c" });
+        }
+      };
+      const ember = () => parts.push({ x: Math.random() * innerWidth, y: innerHeight + 10, vx: (Math.random() - 0.5) * 0.8,
+        vy: -1.5 - Math.random() * 2.5, g: 0, size: 2 + Math.random() * 4, color: colors[Math.floor(Math.random() * 4)], life: 260, type: "e" });
+
+      setTimeout(() => confetti(innerWidth / 2, innerHeight * 0.4, 140), 700);
+      setTimeout(() => confetti(innerWidth * 0.2, innerHeight * 0.6, 70), 1300);
+      setTimeout(() => confetti(innerWidth * 0.8, innerHeight * 0.6, 70), 1600);
+
+      finaleRunning = true;
+      let t = 0;
+      const step = () => {
+        if (!finaleRunning) { ctx.clearRect(0, 0, innerWidth, innerHeight); return; }
+        t++;
+        if (t % 2 === 0) ember();
+        if (t % 240 === 0) confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.3 + Math.random() * 0.3), 50);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (let k = parts.length - 1; k >= 0; k--) {
+          const p = parts[k];
+          p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life--;
+          if (p.type === "c") { p.vx *= 0.985; p.rot += p.vr; }
+          if (p.life <= 0 || p.y > innerHeight + 40 || p.y < -40) { parts.splice(k, 1); continue; }
+          ctx.globalAlpha = Math.min(1, p.life / 40);
+          ctx.fillStyle = p.color;
+          if (p.type === "c") {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+          } else {
+            ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(step);
+      };
+      addEventListener("resize", resize);
+      requestAnimationFrame(step);
+    }
+
+    function buildTasks(data, pool, containerId, prefix) {
+      const xs = shuffle(pool).slice(0, 3).sort((p, q) => p - q);
+      document.getElementById(containerId).innerHTML = xs.map((x, i) => `
+        <label class="task-row">
+          <span><strong>${i + 1}.</strong> Bei <i>x</i> = ${fmt(x)} ${data.xName || ""}, ist <i>y</i> =</span>
+          <input class="num" type="text" inputmode="decimal" autocomplete="off" id="${prefix}${i}" aria-label="Antwort zu Aufgabe ${i + 1}" disabled>
+          <span>${data.yName || ""}</span>
+          <span class="status" id="${prefix}status${i}" aria-live="polite"></span>
+        </label>
+      `).join("");
+      return xs;
+    }
+
+    function resetInputs(ids, buttonId, feedbackIds) {
+      ids.forEach(id => { const el = document.getElementById(id); el.disabled = false; el.value = ""; });
+      document.getElementById(buttonId).disabled = false;
+      feedbackIds.forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = "";
+        el.className = "feedback";
+      });
+    }
+
+    function newCalc() {
+      calcData = pickUnused(situations, usedSituations);
+      document.getElementById("calcScenario").innerHTML =
+        `<strong>${calcData.name}:</strong> ${calcData.desc}<br>Ergänze die Funktionsgleichung <i>y</i> = <i>a</i> · <i>x</i> + <i>b</i>.`;
+      resetInputs(["calcA", "calcB"], "checkCalcEquation", ["calcEquationFeedback", "calcTasksFeedback"]);
+      calcEquationDone = false;
+      calcTasksDone = false;
+      calcXs = buildTasks(calcData, calcData.xs, "calcTaskList", "calcAnswer");
+      setTaskAvailability("calcTasks", "checkCalcTasks", false);
+    }
+
+    function newGraph() {
+      const combo = pickUnused(graphCombos, usedGraphs);
+      graphData = { a: combo.a, b: combo.b, xName: "", yName: "" };
+      resetInputs(["graphA", "graphB"], "checkGraphEquation", ["graphEquationFeedback", "graphTasksFeedback"]);
+      graphEquationDone = false;
+      graphTasksDone = false;
+      graphXs = buildTasks(graphData, graphXsPool, "graphTaskList", "graphAnswer");
+      drawGraph(graphData);
+      setTaskAvailability("graphTasks", "checkGraphTasks", false);
+    }
+
+    function setTaskAvailability(areaId, buttonId, enabled) {
+      const area = document.getElementById(areaId);
+      area.classList.toggle("locked", !enabled);
+      area.querySelectorAll("input").forEach(input => input.disabled = !enabled);
+      document.getElementById(buttonId).disabled = !enabled;
+    }
+
+    function checkEquation(aId, bId, data, feedbackId, areaId, buttonId, isCalc) {
+      const aInput = document.getElementById(aId);
+      const bInput = document.getElementById(bId);
+      const feedback = document.getElementById(feedbackId);
+      const a = parseNum(aInput.value);
+      const b = parseNum(bInput.value);
+
+      if (aInput.value.trim() === "" || bInput.value.trim() === "") {
+        feedback.textContent = "Ergänze beide Zahlen der Funktionsgleichung.";
+        feedback.className = "feedback bad";
+        return;
+      }
+      if (isNaN(a) || isNaN(b)) {
+        feedback.textContent = "Gib nur Zahlen ein, zum Beispiel 2.8 oder 2,8.";
+        feedback.className = "feedback bad";
+        return;
+      }
+
+      const aOk = Math.abs(a - data.a) < 0.001;
+      const bOk = Math.abs(b - data.b) < 0.001;
+
+      if (aOk && bOk) {
+        feedback.textContent = `Richtig! Die Funktionsgleichung lautet y = ${fmt(data.a)} · x + ${fmt(data.b)}.`;
+        feedback.className = "feedback good";
+        aInput.disabled = true;
+        bInput.disabled = true;
+        document.getElementById(isCalc ? "checkCalcEquation" : "checkGraphEquation").disabled = true;
+        setTaskAvailability(areaId, buttonId, true);
+        if (isCalc) calcEquationDone = true;
+        else graphEquationDone = true;
+      } else {
+        let msg = "Noch nicht ganz. Prüfe die Zunahme pro Einheit und den Startwert.";
+        if (aOk) msg = "Die Zunahme a stimmt. Prüfe nochmals den Startwert b.";
+        else if (bOk) msg = "Der Startwert b stimmt. Prüfe nochmals die Zunahme a.";
+        feedback.textContent = msg;
+        feedback.className = "feedback bad";
+      }
+    }
+
+    function checkTasks(data, prefix, xs, feedbackId, isCalc) {
+      let allCorrect = true;
+      for (let i = 0; i < 3; i++) {
+        const input = document.getElementById(prefix + i);
+        const status = document.getElementById(prefix + "status" + i);
+        const expected = Math.round((data.a * xs[i] + data.b) * 100) / 100;
+        const value = parseNum(input.value);
+        const empty = input.value.trim() === "";
+        const correct = !empty && !isNaN(value) && Math.abs(value - expected) < 0.0101;
+
+        status.textContent = correct ? "Richtig ✓" : (empty ? "Noch offen" : "Prüfe nochmals");
+        status.className = "status " + (correct ? "good" : "bad");
+        if (!correct) allCorrect = false;
+      }
+
+      const feedback = document.getElementById(feedbackId);
+      if (allCorrect) {
+        feedback.textContent = "Ausgezeichnet! Alle drei Antworten sind richtig.";
+        feedback.className = "feedback good";
+        for (let i = 0; i < 3; i++) document.getElementById(prefix + i).disabled = true;
+        document.getElementById(isCalc ? "checkCalcTasks" : "checkGraphTasks").disabled = true;
+        if (isCalc) calcTasksDone = true;
+        else graphTasksDone = true;
+        checkSeriesComplete();
+      } else {
+        feedback.textContent = "Noch nicht alle Antworten stimmen. Rechne a · x + b und runde auf 2 Dezimalstellen.";
+        feedback.className = "feedback bad";
+      }
+    }
+
+    function checkSeriesComplete() {
+      if (!calcEquationDone || !calcTasksDone || !graphEquationDone || !graphTasksDone) return;
+      const idx = seriesNumber - 1;
+      unlocked[idx] = true;
+      saveState();
+      renderProgress(idx);
+      showSeriesDone(true);
+      document.getElementById("cards").scrollIntoView({ behavior: "smooth", block: "center" });
+      if (idx === 2) setTimeout(showFinale, 1300);
+    }
+
+    function showSeriesDone(justFinished) {
+      const feedback = document.getElementById("seriesFeedback");
+      const newButton = document.getElementById("newSeries");
+      const hint = document.getElementById("newSeriesHint");
+
+      if (justFinished) {
+        feedback.textContent = `Level ${seriesNumber} abgeschlossen! Deine Sammelkarte ${cardInfo[seriesNumber - 1].name} ist freigeschaltet.`;
+        feedback.className = "feedback good";
+      }
+
+      if (seriesNumber < 3) {
+        const left = 3 - seriesNumber;
+        newButton.disabled = false;
+        newButton.textContent = `Neue Aufgaben erhalten (noch ${left} ${left === 1 ? "Serie" : "Serien"} übrig)`;
+        hint.textContent = "Du kannst insgesamt höchstens zweimal neue Aufgaben generieren.";
+      } else {
+        newButton.disabled = true;
+        newButton.textContent = "Alle drei Levels abgeschlossen";
+        hint.textContent = "Fantastisch! Du hast alle drei Sammelkarten im Profi-Level freigeschaltet.";
+      }
+    }
+
+    function resetSeriesControls() {
+      document.getElementById("seriesFeedback").textContent = "";
+      document.getElementById("newSeries").disabled = true;
+      document.getElementById("newSeries").textContent = "Neue Aufgaben erhalten";
+      document.getElementById("newSeriesHint").textContent =
+        "Löse zuerst beide Aufgabentypen vollständig, um die nächste Serie freizuschalten.";
+    }
+
+    function generateNewSeries() {
+      if (seriesNumber >= 3 || !unlocked[seriesNumber - 1]) return;
+      seriesNumber++;
+      resetSeriesControls();
+      newCalc();
+      newGraph();
+      saveState();
+      renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Eigener Bestätigungsdialog (confirm() ist im eingebetteten Fenster blockiert)
+    function askReset() {
+      document.getElementById("confirmReset").hidden = false;
+      document.getElementById("confirmNo").focus();
+    }
+    function closeReset() {
+      document.getElementById("confirmReset").hidden = true;
+    }
+    function resetProgress() {
+      closeReset();
+      seriesNumber = 1;
+      unlocked = [false, false, false];
+      usedSituations = [];
+      usedGraphs = [];
+      resetSeriesControls();
+      newCalc();
+      newGraph();
+      saveState();
+      renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function drawGraph(data) {
+      const svg = document.getElementById("graph");
+      const left = 78, right = 660, top = 30, bottom = 380;
+      const maxX = 10;
+      const maxY = Math.ceil((data.a * maxX + data.b) / 10) * 10;
+      const xp = x => left + (x / maxX) * (right - left);
+      const yp = y => bottom - (y / maxY) * (bottom - top);
+      const parts = [`<rect width="700" height="470" fill="#fff"/>`];
+
+      // Feines Raster in 5er-Schritten, Beschriftung alle 10
+      for (let y = 0; y <= maxY; y += 5) {
+        const py = yp(y);
+        const major = y % 10 === 0;
+        parts.push(`<line x1="${left}" y1="${py}" x2="${right}" y2="${py}" stroke="${y === 0 ? "#2f4246" : (major ? "#d7e3e0" : "#eef3f1")}" stroke-width="${y === 0 ? 2.5 : 1}"/>`);
+        if (major) parts.push(`<text x="${left - 12}" y="${py + 5}" text-anchor="end" font-size="13" font-weight="700" fill="#3a4f53">${y}</text>`);
+      }
+
+      for (let x = 0; x <= maxX; x++) {
+        const px = xp(x);
+        parts.push(`<line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}" stroke="${x === 0 ? "#2f4246" : "#d7e3e0"}" stroke-width="${x === 0 ? 2.5 : 1}"/>`);
+        parts.push(`<text x="${px}" y="${bottom + 23}" text-anchor="middle" font-size="14" font-weight="${x % 2 === 0 ? 700 : 400}" fill="#3a4f53">${x}</text>`);
+      }
+
+      parts.push(`<line x1="${xp(0)}" y1="${yp(data.b)}" x2="${xp(maxX)}" y2="${yp(data.a * maxX + data.b)}" stroke="#d1495b" stroke-width="4" stroke-linecap="round"/>`);
+
+      for (let x = 0; x <= maxX; x += 2) {
+        const y = data.a * x + data.b;
+        parts.push(`<circle cx="${xp(x)}" cy="${yp(y)}" r="5.5" fill="#d1495b" stroke="white" stroke-width="2"/>`);
+      }
+
+      parts.push(`<text x="${(left + right) / 2}" y="445" text-anchor="middle" font-size="15" font-weight="700" fill="#2f4246">x-Wert</text>`);
+      parts.push(`<text x="18" y="${(top + bottom) / 2}" text-anchor="middle" font-size="15" font-weight="700" fill="#2f4246" transform="rotate(-90 18 ${(top + bottom) / 2})">y-Wert</text>`);
+
+      svg.innerHTML = parts.join("");
+    }
+
+    document.getElementById("checkCalcEquation").addEventListener("click", () =>
+      checkEquation("calcA", "calcB", calcData, "calcEquationFeedback", "calcTasks", "checkCalcTasks", true));
+    document.getElementById("checkGraphEquation").addEventListener("click", () =>
+      checkEquation("graphA", "graphB", graphData, "graphEquationFeedback", "graphTasks", "checkGraphTasks", false));
+    document.getElementById("checkCalcTasks").addEventListener("click", () =>
+      checkTasks(calcData, "calcAnswer", calcXs, "calcTasksFeedback", true));
+    document.getElementById("checkGraphTasks").addEventListener("click", () =>
+      checkTasks(graphData, "graphAnswer", graphXs, "graphTasksFeedback", false));
+    document.getElementById("newSeries").addEventListener("click", generateNewSeries);
+    document.getElementById("resetProgress").addEventListener("click", askReset);
+    document.getElementById("confirmYes").addEventListener("click", resetProgress);
+    document.getElementById("confirmNo").addEventListener("click", closeReset);
+    document.getElementById("finaleClose").addEventListener("click", closeFinale);
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("finale").hidden) closeFinale();
+      if (!document.getElementById("confirmReset").hidden) closeReset();
+    });
+
+    loadState();
+    newCalc();
+    newGraph();
+    saveState();
+    renderProgress();
+    if (unlocked[seriesNumber - 1]) showSeriesDone(false);
+  </script>
+</body>
+</html>
