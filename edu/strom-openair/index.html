@@ -40,6 +40,16 @@ main{padding:18px max(4vw,16px) 28px}
 #mid.done{display:grid;gap:14px}
 @media(min-width:900px){#mid.done{grid-template-columns:minmax(0,1fr) 270px}}
 @media(min-width:601px) and (max-width:899px){#mid.done .fig{height:clamp(400px,calc(100vh - 480px),620px)}}
+#intro{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:#0c3428d9;border-radius:14px}
+#intro .card{background:var(--sun);color:var(--plum);border-radius:14px;padding:clamp(20px,3vw,30px);max-width:560px;display:grid;gap:14px;box-shadow:0 10px 0 #0c3428}
+#intro h2{font:400 clamp(22px,2.6vw,28px)/1.1 "Dela Gothic One","Arial Black",sans-serif;margin:0}
+#intro p{margin:0;font-size:clamp(17px,1.8vw,19px);line-height:1.45}
+#letsgo{justify-self:start;background:#c2115c;border-color:#c2115c;color:#fff;font-size:18px;padding:10px 26px}#letsgo:hover{background:#9c0b48}
+#letsgo:focus-visible{outline-color:var(--plum)}
+.reading #s{filter:blur(2px)}.reading .top{display:none}.reading .btns{visibility:hidden}
+#err{margin:0;background:#d7263d;color:#fff;font-size:clamp(17px,2vw,20px);font-weight:700;line-height:1.3;padding:10px 16px;border-radius:10px;text-wrap:balance}
+#err.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.e.e.bad .ln{stroke:#ff4d5e;stroke-width:7;stroke-dasharray:none}.e.e.bad circle{fill:#ff4d5e;stroke:#fff}.e.e.bad text{fill:#fff}
 .btns{display:flex;gap:10px;margin-top:14px;min-height:48px}
 .btn{min-height:48px;padding:9px 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:650}
 .btn:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -64,8 +74,8 @@ svg text{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:700}
 <header><div class="in"><h1>Strom fürs Openair</h1>
 <nav role="tablist" aria-label="Schritte"><button role="tab" id="t0" aria-controls="plan">1 Tüfteln</button><button role="tab" id="t1" aria-controls="plan">2 Verfahren</button><button role="tab" id="t2" aria-controls="plan">3 Bagger</button></nav></div></header>
 <main><div class="in" id="plan" role="tabpanel">
-  <div class="top"><p id="say" aria-live="polite"></p><div id="cost"></div></div>
-  <div id="mid"><div class="fig"><svg id="s" role="group" aria-label="Geländeplan mit Stromkabeln"></svg></div>
+  <div class="top"><p id="say" aria-live="polite"></p><p id="err" role="alert" hidden></p><div id="cost"></div></div>
+  <div id="mid"><div class="fig"><svg id="s" role="group" aria-label="Geländeplan mit Stromkabeln"></svg><div id="intro" role="dialog" aria-modal="false" aria-labelledby="it"><div class="card"><h2 id="it"></h2><p id="ip"></p><button class="btn" id="letsgo">Los geht’s</button></div></div></div>
   <aside id="prim" hidden><h2>Algorithmus von Prim</h2><ol><li>Starte bei einem beliebigen Ort.</li><li>Nimm das günstigste Kabel zu einem neuen Ort.</li><li>Wiederhole Schritt 2, bis alle Orte verbunden sind.</li></ol><p>So findest du immer das günstigste Netz.</p></aside></div>
   <div class="btns"><button class="btn" id="again">Neu anfangen</button><button class="btn" id="more" hidden>Neue Aufgabe</button><button class="btn" id="next" hidden>Weiter</button></div>
 </div></main>
@@ -102,7 +112,10 @@ function setup(g){ // Netz aufbauen und günstigste Lösung berechnen
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fresh=l=>({l,w:L[l].e.map(()=>1+Math.floor(Math.random()*9)),o:mix([0,1,2,3,4,5])}); // neues Netz für Teil 2
 const blank=[()=>({a:[]}),()=>({st:null,a:[]}),()=>({x:null,cut:null,run:false,ok:false})];
-let S={tab:0,g:FIRST,p:blank.map(f=>f())},oops='';
+let S={tab:0,g:FIRST,p:blank.map(f=>f()),read:[0,0,0]},oops='',bad=-1;
+const TASK=[['Teil 1: Tüfteln','Am Openair brauchen sechs Orte Strom vom Generator. Die Zahl auf einem Kabel sagt, wie viele Kabelrollen es braucht. Klicke auf Kabel, um sie zu verlegen. Ziel: Alle Orte haben Strom, und du brauchst möglichst wenige Kabelrollen.'],
+ ['Teil 2: Verfahren','Ausprobieren dauert lange. Mit einem festen Verfahren findest du das günstigste Netz immer. Wähle einen Ort als Start. Klicke danach jedes Mal auf das günstigste gelbe Kabel. Gelbe Kabel führen zu einem Ort, der noch keinen Strom hat.'],
+ ['Teil 3: Bagger','Auf dem Gelände gräbt ein Bagger. Zerreisst er ein Kabel, werden Orte dunkel. Verlege ein zusätzliches gelbes Kabel, damit alle Orte trotzdem Strom haben, egal welches Kabel reisst. Danach testet der Bagger dein Netz.']];
 
 function view(){ // was zeigt der Plan, was steht im Satz
   const p=S.p[S.tab];
@@ -112,14 +125,16 @@ function view(){ // was zeigt der Plan, was steht im Satz
   }
   if(S.tab===1){
     const lit=p.st===null?new Set():reach(p.a,p.st),done=lit.size===6;
-    return{on:p.a,lit,k:cost(p.a),pick:p.st===null,cand:cands(lit),done,say:oops||(p.st===null?!S.g.l?'So klappt es immer: Wähle einen Ort als Start.':'Neues Netz: Wähle einen Ort als Start.':done?`Geschafft! Es sind immer ${MIN} Rollen, egal wo du startest.`:p.a.length?'Und wieder: Klicke auf das günstigste gelbe Kabel.':'Klicke auf das günstigste gelbe Kabel.')};
+    return{on:p.a,lit,k:cost(p.a),pick:p.st===null,cand:cands(lit),done,say:(p.st===null?!S.g.l?'So klappt es immer: Wähle einen Ort als Start.':'Neues Netz: Wähle einen Ort als Start.':done?`Geschafft! Es sind immer ${MIN} Rollen, egal wo du startest.`:p.a.length?'Und wieder: Klicke auf das günstigste gelbe Kabel.':'Klicke auf das günstigste gelbe Kabel.')};
   }
   const net=p.x===null?BEST:[...BEST,p.x],on=net.filter(i=>i!==p.cut),lit=reach(on,GEN),off=N.filter((_,i)=>!lit.has(i)),free=p.run||p.ok?[]:E.map((_,i)=>i).filter(i=>!net.includes(i));
-  return{on,lit,k:cost(net),done:p.ok,cut:p.cut,cand:free,say:oops||(p.ok?`Geschafft! Der Strom kommt jetzt immer von zwei Seiten. Das kostet ${E[p.x][2]} Rollen mehr.`:p.run?'Der Bagger testet jedes Kabel …':p.x===null?'Ein Bagger zerreisst bald ein Kabel. Mit welchem gelben Kabel haben trotzdem alle Strom?':`${off.length===5?'Fast alles ist':list(off)+(off.length===1?' ist':' sind')} dunkel. Probiere ein anderes gelbes Kabel.`)};
+  return{on,lit,k:cost(net),done:p.ok,cut:p.cut,cand:free,say:(p.ok?`Geschafft! Der Strom kommt jetzt immer von zwei Seiten. Das kostet ${E[p.x][2]} Rollen mehr.`:p.run?'Der Bagger testet jedes Kabel …':p.x===null?'Ein Bagger zerreisst bald ein Kabel. Mit welchem gelben Kabel haben trotzdem alle Strom?':`${off.length===5?'Fast alles ist':list(off)+(off.length===1?' ist':' sind')} dunkel. Probiere ein anderes gelbes Kabel.`)};
 }
 function draw(){
   const v=view(),svg=$('s');
-  $('say').textContent=v.say;$('cost').innerHTML=`<b>${v.k}</b>${v.k===1?'Rolle':'Rollen'}`;
+  const rd=!S.read[S.tab];$('plan').classList.toggle('reading',rd);$('intro').hidden=!rd;$('s').inert=rd;
+  $('it').textContent=TASK[S.tab][0];$('ip').textContent=TASK[S.tab][1];
+  $('say').textContent=rd?'':v.say;$('say').hidden=!!oops;$('err').textContent=oops;$('err').hidden=!oops||rd;$('err').classList.remove('shake');void $('err').offsetWidth;if(oops)$('err').classList.add('shake');$('cost').innerHTML=`<b>${v.k}</b>${v.k===1?'Rolle':'Rollen'}`;
   $('next').hidden=!v.done||S.tab===2;$('prim').hidden=$('more').hidden=!(v.done&&S.tab===1);$('mid').classList.toggle('done',!$('prim').hidden);$('again').textContent=S.tab===1?'Neuer Start':'Neu anfangen';
   $('again').hidden=S.tab===2?S.p[2].x===null||S.p[2].run:S.tab===1?S.p[1].st===null:!S.p[0].a.length;
   [0,1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===S.tab);$('t'+i).tabIndex=i===S.tab?0:-1});$('plan').setAttribute('aria-labelledby','t'+S.tab);
@@ -129,7 +144,7 @@ function draw(){
   E.forEach(([a,b,w],i)=>{
     const p=P[a],q=P[b],dx=q[0]-p[0],dy=q[1]-p[1],t=Math.min(pw/2/Math.abs(dx||1e-9),ph/2/Math.abs(dy||1e-9)),x=p[0]+dx/2,y=p[1]+dy/2,d=`M${p[0]+dx*t} ${p[1]+dy*t}L${q[0]-dx*t} ${q[1]-dy*t}`,on=v.on.includes(i),r=small?15:17;
     if(v.cut===i)dig=`<g pointer-events="none" transform="translate(${Math.min(x+(small?34:44),W-26)} ${y+(small?12:4)}) scale(${small?.75:1.15})">${DIG}</g>`;
-    s+=`<g class="e${on?' on':''}${v.cand?.includes(i)?' cand':''}${v.cut===i?' cut':''}" data-k="e${i}" data-e="${i}" tabindex="0" role="button" aria-label="Kabel zwischen ${N[a]} und ${N[b]}, ${w} ${w===1?'Rolle':'Rollen'}, ${v.cut===i?'zerrissen':on?'verlegt':'nicht verlegt'}"><path class="ln" d="${d}"/><path class="hit" d="${d}"/><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y+6.5}" text-anchor="middle">${w}</text></g>`;
+    s+=`<g class="e${on?' on':''}${v.cand?.includes(i)?' cand':''}${v.cut===i?' cut':''}${bad===i?' bad':''}" data-k="e${i}" data-e="${i}" tabindex="0" role="button" aria-label="Kabel zwischen ${N[a]} und ${N[b]}, ${w} ${w===1?'Rolle':'Rollen'}, ${v.cut===i?'zerrissen':on?'verlegt':'nicht verlegt'}"><path class="ln" d="${d}"/><path class="hit" d="${d}"/><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y+6.5}" text-anchor="middle">${w}</text></g>`;
   });
   N.forEach((n,i)=>{
     const lit=v.lit.has(i);
@@ -138,13 +153,13 @@ function draw(){
   svg.innerHTML=s+dig;if(keep)svg.querySelector(`[data-k="${keep}"]`)?.focus();
 }
 function hit(ev){
-  const e=ev.target.closest('[data-e]'),n=ev.target.closest('[data-n]'),p=S.p[S.tab];if(!e&&!n)return;ev.preventDefault();oops='';
+  const e=ev.target.closest('[data-e]'),n=ev.target.closest('[data-n]'),p=S.p[S.tab];if(!e&&!n)return;ev.preventDefault();oops='';bad=-1;
   const i=e&&+e.dataset.e;
   if(n)p.st=+n.dataset.n;
   else if(S.tab===0)p.a=p.a.includes(i)?p.a.filter(x=>x!==i):[...p.a,i];
-  else if(S.tab===2){if(p.run||p.ok)return;if(BEST.includes(i)||i===p.x)oops='Wähle ein gelbes Kabel.';else{p.x=i;p.cut=null;p.run=true;test([...BEST,i],0)}}
-  else if(p.st===null)oops='Wähle zuerst einen Ort als Start.';
-  else{const c=cands(reach(p.a,p.st));if(c.length){if(!c.includes(i))oops='Wähle ein gelbes Kabel. Nur gelbe führen zu einem neuen Ort.';else if(E[i][2]>Math.min(...c.map(j=>E[j][2])))oops='Es gibt ein günstigeres gelbes Kabel.';else p.a.push(i)}}
+  else if(S.tab===2){if(p.run||p.ok)return;if(BEST.includes(i)||i===p.x){oops='Falsch: Wähle eines der gelben Kabel.';bad=i}else{p.x=i;p.cut=null;p.run=true;test([...BEST,i],0)}}
+  else if(p.st===null){oops='Falsch: Wähle zuerst einen Ort als Start.';bad=i}
+  else{const c=cands(reach(p.a,p.st));if(c.length){const l=reach(p.a,p.st);if(p.a.includes(i))oops='Dieses Kabel liegt schon.';else if(!c.includes(i)){oops=l.has(E[i][0])?'Falsch: Beide Orte haben schon Strom. Wähle ein gelbes Kabel.':'Falsch: Dieses Kabel hängt nicht an deinem Netz. Wähle ein gelbes Kabel.';bad=i}else if(E[i][2]>Math.min(...c.map(j=>E[j][2]))){oops=`Falsch: Dieses Kabel kostet ${E[i][2]} Rollen. Es gibt ein günstigeres gelbes Kabel.`;bad=i}else p.a.push(i)}}
   draw();
 }
 let timer=0;
@@ -156,20 +171,20 @@ function test(net,k){ // Bagger zerreisst ein Kabel nach dem anderen und stoppt,
     draw()},k?1000:500);
 }
 const stop=()=>{clearTimeout(timer);if(S.p[2].run)S.p[2]=blank[2]()};
-const go=t=>{stop();S.tab=t;setup(t===1?S.g:FIRST);oops='';draw()};
+const go=(t,f)=>{stop();S.tab=t;setup(t===1?S.g:FIRST);oops='';draw();if(f&&!S.read[t])$('letsgo').focus({preventScroll:true})};
+$('letsgo').addEventListener('click',()=>{S.read[S.tab]=1;draw();$('s').querySelector('[tabindex]')?.focus({preventScroll:true})});
 $('s').addEventListener('click',hit);$('s').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')hit(e)});
 [0,1,2].forEach(i=>$('t'+i).addEventListener('click',()=>go(i)));
 document.querySelector('nav').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){go((S.tab+d)%3);$('t'+S.tab).focus()}});
-$('next').addEventListener('click',()=>{go(S.tab+1);$('t'+S.tab).focus()});
+$('next').addEventListener('click',()=>{go(S.tab+1,1);scrollTo(0,0)});
 $('more').addEventListener('click',()=>{S.g=fresh(S.g.l%(L.length-1)+1);S.p[1]=blank[1]();go(1);scrollTo(0,0);$('t1').focus({preventScroll:true})});
 $('again').addEventListener('click',()=>{S.p[S.tab]=blank[S.tab]();oops='';draw()});
-const start=d=>{if(Array.isArray(d?.p)&&d.p.length===3){if(d.g)S=d;if(S.p[2].run)S.p[2]=blank[2]()}go(S.tab)};
+const start=d=>{if(Array.isArray(d?.p)&&d.p.length===3){if(d.g)S={...d,read:d.read||[0,0,0]};if(S.p[2].run)S.p[2]=blank[2]()}go(S.tab)};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 const ro=new ResizeObserver(draw);ro.observe($('s'));
 }
 </script>
-
 <!-- Label: AI Human Reviewed -->
 <div id="ai-human-reviewed" style="clear:both;display:flex;justify-content:center;padding:20px 0 24px;position:relative;z-index:10"><picture><source media="(prefers-color-scheme: dark)" srcset="https://fuchstogo.github.io/label/ai-human-reviewed-white.svg"><img src="https://fuchstogo.github.io/label/ai-human-reviewed-black.svg" alt="AI Human Reviewed" title="Mit KI erstellt und von einem Menschen geprüft" style="height:22px;width:auto;display:block"></picture></div>
 </body>
