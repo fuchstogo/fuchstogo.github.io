@@ -163,4 +163,7 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert';setTimeout(()=>$('copy').textContent='Kopieren',2000)}
   catch{const f=document.createElement('textarea');f.readOnly=true;f.rows=5;f.value=t;f.setAttribute('aria-label','Deine Kombinationen zum Kopieren');$('fallback').append(f);f.focus();f.select()}};
 draw();
-}</script></body></html>
+}</script>
+<!-- Label: AI Human Reviewed -->
+<div id="ai-human-reviewed" style="clear:both;display:flex;justify-content:center;padding:20px 0 24px;position:relative;z-index:10"><picture><source media="(prefers-color-scheme: dark)" srcset="https://fuchstogo.github.io/label/ai-human-reviewed-white.svg"><img src="https://fuchstogo.github.io/label/ai-human-reviewed-black.svg" alt="AI Human Reviewed" title="Mit KI erstellt und von einem Menschen geprüft" style="height:22px;width:auto;display:block"></picture></div>
+</body></html>
